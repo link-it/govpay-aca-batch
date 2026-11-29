@@ -1,13 +1,16 @@
 package it.govpay.gpd.test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.util.Base64;
 import java.util.concurrent.Executor;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -29,14 +33,19 @@ import it.govpay.common.configurazione.model.GdeInterfaccia;
 import it.govpay.common.configurazione.model.Giornale;
 import it.govpay.common.configurazione.service.ConfigurazioneService;
 import it.govpay.gde.client.beans.ComponenteEvento;
+import it.govpay.gde.client.beans.DettaglioRichiesta;
+import it.govpay.gde.client.beans.DettaglioRisposta;
 import it.govpay.gde.client.beans.NuovoEvento;
 import it.govpay.gpd.client.beans.PaymentPositionModel;
+import it.govpay.gpd.client.beans.PaymentPositionModelBaseResponse;
+import it.govpay.gpd.client.config.RestTemplateConfig;
 import it.govpay.gpd.client.v3.beans.PaymentPositionModelV3;
 import it.govpay.gpd.entity.PosizioneDebitoriaGpdEntity;
 import it.govpay.gpd.entity.VersamentoGpdEntity;
 import it.govpay.gpd.gde.mapper.EventoGdpMapperImpl;
 import it.govpay.gpd.gde.service.GdeService;
 import it.govpay.gpd.service.GpdApiService;
+import it.govpay.gpd.utils.Utils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Test GdeService - copertura getGpdBasePath catch block")
@@ -202,5 +211,61 @@ class GdeServiceTest {
 		GdeInterfaccia result = ReflectionTestUtils.invokeMethod(
 				gdeService, "getConfigurazioneComponente", componente, new Giornale());
 		assertNull(result);
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@CsvSource({ "2026-07-15T00:30:00, 2026-07-15T00:30:00.000", "2026-01-15T00:30:00, 2026-01-15T00:30:00.000" })
+	@DisplayName("payload della richiesta: le date hanno il formato inviato al GPD, senza fuso")
+	void payloadRichiestaConLeDateInviateAlGpd(LocalDateTime data, String attesa) {
+		NuovoEvento nuovoEvento = eventoConParametri();
+		when(gpdApiService.getGpdBasePath(any())).thenReturn("http://fakehost:8080/");
+		when(eventoGdpMapper.mapEventoOk(any(VersamentoGpdEntity.class), any(), any(), any(), any()))
+				.thenReturn(nuovoEvento);
+		PaymentPositionModel request = new PaymentPositionModel();
+		request.setValidityDate(Utils.toOffsetDateTimeCet(data));
+		OffsetDateTime now = OffsetDateTime.now();
+
+		gdeService.salvaCreatePositionOk(request, "x-req-id", now, now.plusSeconds(1), versamento(),
+				new ResponseEntity<>(new PaymentPositionModel(), HttpStatus.CREATED));
+
+		assertEquals(attesa, campoData(nuovoEvento.getParametriRichiesta().getPayload(), "validityDate"));
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@CsvSource({ "2026-07-15T10:30:00, 2026-07-15T10:30:00.000", "2026-01-15T10:30:00.123456, 2026-01-15T10:30:00.123" })
+	@DisplayName("payload della risposta: le date hanno le cifre ricevute dal GPD, senza fuso")
+	void payloadRispostaConLeDateRicevuteDalGpd(String ricevuta, String attesa) {
+		NuovoEvento nuovoEvento = eventoConParametri();
+		when(gpdApiService.getGpdBasePath(any())).thenReturn("http://fakehost:8080/");
+		when(eventoGdpMapper.mapEventoOk(any(VersamentoGpdEntity.class), any(), any(), any(), any()))
+				.thenReturn(nuovoEvento);
+		PaymentPositionModelBaseResponse risposta = RestTemplateConfig.createObjectMapper()
+				.readValue("{\"insertedDate\":\"" + ricevuta + "\"}", PaymentPositionModelBaseResponse.class);
+		OffsetDateTime now = OffsetDateTime.now();
+
+		gdeService.salvaGetPositionOk("x-req-id", now, now.plusSeconds(1), versamento(),
+				new ResponseEntity<>(risposta, HttpStatus.OK));
+
+		assertEquals(attesa, campoData(nuovoEvento.getParametriRisposta().getPayload(), "insertedDate"));
+	}
+
+	private static NuovoEvento eventoConParametri() {
+		NuovoEvento nuovoEvento = new NuovoEvento();
+		nuovoEvento.setTipoEvento(it.govpay.gpd.costanti.Costanti.CREATE_POSITION);
+		nuovoEvento.setParametriRichiesta(new DettaglioRichiesta());
+		nuovoEvento.setParametriRisposta(new DettaglioRisposta());
+		return nuovoEvento;
+	}
+
+	private static VersamentoGpdEntity versamento() {
+		VersamentoGpdEntity versamento = new VersamentoGpdEntity();
+		versamento.setCodDominio("12345678901");
+		versamento.setCodApplicazione("APP_01");
+		versamento.setCodVersamentoEnte("VERS_01");
+		return versamento;
+	}
+
+	private static String campoData(String payload, String campo) {
+		return new ObjectMapper().readTree(Base64.getDecoder().decode(payload)).path(campo).asString();
 	}
 }
