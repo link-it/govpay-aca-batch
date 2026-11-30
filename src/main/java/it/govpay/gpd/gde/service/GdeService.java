@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.module.SimpleModule;
 
 import it.govpay.common.client.gde.HttpDataHolder;
 import it.govpay.common.configurazione.model.GdeInterfaccia;
@@ -33,6 +34,7 @@ import it.govpay.gpd.entity.VersamentoGpdEntity;
 import it.govpay.gpd.gde.mapper.EventoGdpMapperImpl;
 import it.govpay.gpd.gde.utils.GdeUtils;
 import it.govpay.gpd.service.GpdApiService;
+import it.govpay.gpd.utils.OffsetDateTimeSerializer;
 import it.govpay.gpd.utils.Utils;
 
 @Service
@@ -49,6 +51,9 @@ public class GdeService extends AbstractGdeService {
 
 	private final ConfigurazioneService configurazioneService;
 
+	/** Serializza i payload degli eventi: le date hanno il formato dei messaggi scambiati con il GPD. */
+	private final ObjectMapper payloadObjectMapper;
+
 	public GdeService(ObjectMapper objectMapper,
 			@Qualifier("asyncHttpExecutor") Executor asyncHttpExecutor,
 			ConfigurazioneService configurazioneService,
@@ -58,6 +63,10 @@ public class GdeService extends AbstractGdeService {
 		this.configurazioneService = configurazioneService;
 		this.eventoGdpMapper = eventoGdpMapper;
 		this.gpdApiService = gpdApiService;
+		this.payloadObjectMapper = objectMapper.rebuild()
+				.addModule(new SimpleModule().addSerializer(OffsetDateTime.class,
+						new OffsetDateTimeSerializer(Costanti.PATTERN_DATA_JSON_YYYY_MM_DD_T_HH_MM_SS_SSS)))
+				.build();
 	}
 
 	@Override
@@ -224,7 +233,7 @@ public class GdeService extends AbstractGdeService {
 		this.eventoGdpMapper.creaParametriRichiesta(nuovoEvento, url, getHttpMethod(nuovoEvento.getTipoEvento()), headerRichiesta);
 		this.eventoGdpMapper.creaParametriRisposta(nuovoEvento, dataEnd, responseEntity, e);
 
-		GdeUtils.serializzaPayload(this.objectMapper, nuovoEvento, request, responseEntity, e);
+		GdeUtils.serializzaPayload(this.payloadObjectMapper, nuovoEvento, request, responseEntity, e);
 
 		this.sendEventAsync(nuovoEvento);
 	}
