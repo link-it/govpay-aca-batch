@@ -1,3 +1,8 @@
+2026-12-01  Giuliano Pintori <pintori@link.it>
+
+	* [Dipendenze] govpay-common 2.0.4 (rilascio stabile al posto di
+	2.0.4-SNAPSHOT).
+
 2026-11-29  Giuliano Pintori <pintori@link.it>
 
 	* [Dipendenze] govpay-bom 2.0.5 (rilascio stabile al posto di
