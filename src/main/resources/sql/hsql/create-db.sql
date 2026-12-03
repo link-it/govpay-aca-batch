@@ -1,11 +1,43 @@
-CREATE VIEW v_versamenti_gpd AS 
+-- La causale e' '01 ' || base64(UTF-8), come la scrive Versamento.CausaleSemplice
+-- del core: la vista la decodifica come negli altri dialetti (issue #81).
+-- HSQLDB decodifica il base64 ma non converte byte UTF-8 in testo: lo fa la query
+-- ricorsiva 'decodifica', un carattere per passo, sulla rappresentazione
+-- esadecimale dei byte. Un byte che non puo' aprire un carattere diventa U+FFFD;
+-- i caratteri oltre U+FFFF si compongono come coppia surrogata, perche' CHAR()
+-- tiene solo i 16 bit bassi del codice. La validita' del base64 si controlla
+-- prima, perche' la decodifica di un testo non valido interromperebbe la query:
+-- una causale assente o non decodificabile e' NULL.
+-- E' una query e non una funzione perche' il corpo BEGIN ... END di una routine
+-- non sopravvive a un esecutore che divide lo script a ogni ';'.
+CREATE VIEW v_versamenti_gpd AS
+WITH RECURSIVE decodifica (id, h, pos, testo) AS (
+    SELECT v.id, LOWER(RAWTOHEX(FROM_BASE64(SUBSTRING(v.causale_versamento, 4)))), 1, CAST('' AS VARCHAR(1024))
+      FROM versamenti v
+     WHERE SUBSTRING(v.causale_versamento, 1, 3) = '01 '
+       AND REGEXP_MATCHES(SUBSTRING(v.causale_versamento, 4), '[A-Za-z0-9+/]+={0,2}')
+       AND MOD(CHAR_LENGTH(SUBSTRING(v.causale_versamento, 4)), 4) = 0
+    UNION ALL
+    SELECT id, h,
+           pos + 2 * CASE WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) < 192 THEN 1
+                       WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 240 THEN 4
+                       WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 224 THEN 3
+                       ELSE 2 END,
+           testo || CASE WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) < 128 THEN CHAR(((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1))
+                       WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) < 192 THEN CHAR(65533)
+                       WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 240 THEN CHAR(55232 + (((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) - 240) * 256 + (((POSITION(SUBSTRING(h, pos + 2, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 2 + 1, 1) IN '0123456789abcdef') - 1) - 128) * 4 + (((POSITION(SUBSTRING(h, pos + 4, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 4 + 1, 1) IN '0123456789abcdef') - 1) - 128) / 16)
+                                            || CHAR(56320 + MOD(((POSITION(SUBSTRING(h, pos + 4, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 4 + 1, 1) IN '0123456789abcdef') - 1) - 128, 16) * 64 + ((POSITION(SUBSTRING(h, pos + 6, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 6 + 1, 1) IN '0123456789abcdef') - 1) - 128)
+                       WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 224 THEN CHAR((((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) - 224) * 4096 + (((POSITION(SUBSTRING(h, pos + 2, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 2 + 1, 1) IN '0123456789abcdef') - 1) - 128) * 64 + ((POSITION(SUBSTRING(h, pos + 4, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 4 + 1, 1) IN '0123456789abcdef') - 1) - 128)
+                       ELSE CHAR((((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) - 192) * 64 + ((POSITION(SUBSTRING(h, pos + 2, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 2 + 1, 1) IN '0123456789abcdef') - 1) - 128) END
+      FROM decodifica
+     WHERE pos < CHAR_LENGTH(h)
+)
 SELECT versamenti.id,
     versamenti.cod_versamento_ente,
     versamenti.importo_totale,
     versamenti.stato_versamento,
     versamenti.data_validita,
     versamenti.data_scadenza,
-    CAST(DECRYPT(SUBSTRING(versamenti.causale_versamento, 3), 'password') AS VARCHAR(1024)) AS causale_versamento,
+    causali.testo AS causale_versamento,
     versamenti.debitore_identificativo,
     versamenti.debitore_tipo,
     versamenti.debitore_anagrafica,
@@ -32,7 +64,8 @@ SELECT versamenti.id,
     FROM versamenti 
 	JOIN domini ON versamenti.id_dominio = domini.id 
 	JOIN applicazioni ON versamenti.id_applicazione = applicazioni.id
-	LEFT JOIN uo ON versamenti.id_uo = uo.id;
+	LEFT JOIN uo ON versamenti.id_uo = uo.id
+	LEFT JOIN (SELECT id, testo FROM decodifica WHERE pos >= CHAR_LENGTH(h)) causali ON causali.id = versamenti.id;
     
     
 CREATE VIEW v_sng_versamenti_gpd AS
