@@ -1,35 +1,42 @@
 -- Causale del versamento in chiaro (link-it/govpay-aca-batch#84, link-it/govpay#929).
 -- Da eseguire nell'aggiornamento a GovPay 3.10.0, a batch fermo, dopo la patch 3.10.0
--- del core, con l'utente proprietario della vista.
--- Toglie la decodifica base64 della causale da v_versamenti_gpd modificando solo quella
--- espressione nella definizione installata: colonne, join, filtri e permessi aggiunti
--- dall'installazione restano. La colonna mantiene tipo (text) e collation della vista
--- installata, perche' CREATE OR REPLACE VIEW non ne accetta il cambio. Se la vista non
--- esiste o non contiene la decodifica, non la modifica: lo script si puo' rieseguire.
-DO $$
-DECLARE
-    definizione TEXT;
-    nuova TEXT;
-    collation_colonna NAME;
-BEGIN
-    IF to_regclass('v_versamenti_gpd') IS NULL THEN
-        RAISE NOTICE 'v_versamenti_gpd assente: nessuna modifica';
-        RETURN;
-    END IF;
-    definizione := pg_get_viewdef('v_versamenti_gpd'::regclass);
-    SELECT c.collname INTO collation_colonna
-      FROM pg_attribute a JOIN pg_collation c ON c.oid = a.attcollation
-     WHERE a.attrelid = 'v_versamenti_gpd'::regclass AND a.attname = 'causale_versamento';
-    nuova := regexp_replace(definizione,
-        'convert_from\(decode\(.*?\)\s+AS\s+causale_versamento\M',
-        'versamenti.causale_versamento::text'
-            || CASE WHEN collation_colonna IS NULL OR collation_colonna = 'default' THEN ''
-                    ELSE ' COLLATE ' || quote_ident(collation_colonna) END
-            || ' AS causale_versamento', 'i');
-    IF nuova = definizione THEN
-        RAISE NOTICE 'v_versamenti_gpd senza decodifica della causale: nessuna modifica';
-        RETURN;
-    END IF;
-    EXECUTE 'CREATE OR REPLACE VIEW v_versamenti_gpd AS ' || nuova;
-    RAISE NOTICE 'v_versamenti_gpd aggiornata: causale letta senza decodifica';
-END $$;
+-- del core: ricrea v_versamenti_gpd nella forma di create-db.sql, che legge la causale
+-- senza decodifica base64.
+
+DROP VIEW IF EXISTS v_versamenti_gpd;
+
+CREATE VIEW v_versamenti_gpd AS 
+SELECT versamenti.id,
+    versamenti.cod_versamento_ente,
+    versamenti.importo_totale,
+    versamenti.stato_versamento,
+    versamenti.data_validita,
+    versamenti.data_scadenza,
+    versamenti.causale_versamento AS causale_versamento,
+    versamenti.debitore_identificativo,
+    versamenti.debitore_tipo,
+    versamenti.debitore_anagrafica,
+    versamenti.debitore_indirizzo,
+	versamenti.debitore_civico,
+	versamenti.debitore_cap,
+	versamenti.debitore_localita,
+	versamenti.debitore_provincia,
+	versamenti.debitore_nazione,
+	versamenti.debitore_email,
+	versamenti.debitore_telefono,
+	versamenti.debitore_cellulare,
+	versamenti.debitore_fax,
+    versamenti.iuv_versamento,
+    versamenti.numero_avviso,
+    versamenti.cod_rata,
+    applicazioni.cod_applicazione AS cod_applicazione,
+    domini.cod_dominio AS cod_dominio,
+    domini.ragione_sociale AS ragione_sociale_dominio,
+    uo.cod_uo AS cod_uo,
+    uo.uo_denominazione AS uo_denominazione,
+    versamenti.data_ultima_modifica_aca,
+    versamenti.data_ultima_comunicazione_aca
+    FROM versamenti 
+	JOIN domini ON versamenti.id_dominio = domini.id 
+	JOIN applicazioni ON versamenti.id_applicazione = applicazioni.id
+	LEFT JOIN uo ON versamenti.id_uo = uo.id;

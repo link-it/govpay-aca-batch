@@ -1,7 +1,10 @@
 -- Causale del versamento in chiaro (link-it/govpay-aca-batch#84, link-it/govpay#929).
--- HSQL e' usato solo per sviluppo e test: la vista si ricrea nella forma standard, che
--- legge la causale senza decodifica.
+-- Da eseguire nell'aggiornamento a GovPay 3.10.0, a batch fermo, dopo la patch 3.10.0
+-- del core: ricrea v_versamenti_gpd nella forma di create-db.sql, che legge la causale
+-- senza decodifica base64.
+
 DROP VIEW v_versamenti_gpd IF EXISTS;
+
 CREATE VIEW v_versamenti_gpd AS
 SELECT versamenti.id,
     versamenti.cod_versamento_ente,
