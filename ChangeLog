@@ -1,3 +1,16 @@
+2026-12-04  Giuliano Pintori <pintori@link.it>
+
+	* [Database] Causale del versamento in chiaro (#84, link-it/govpay#929):
+	v_versamenti_gpd legge versamenti.causale_versamento senza decodifica
+	base64 in tutti i dialetti; su HSQL sparisce anche la decodifica di #81.
+	Nuovo script sql/<database>/patch/3.10.0.sql da eseguire con la
+	patch 3.10.0 del core: elimina la vista e la ricrea nella nuova forma.
+	Da rilasciare insieme a GovPay 3.10.0: la vista precedente non legge i
+	dati convertiti dal core, e la nuova non legge quelli codificati.
+	Test: causali in chiaro nei dati di test e nuovo
+	UC_1_HappyPathTest.TC_12_SendTestCausaleInChiaro sulla descrizione
+	inviata a GPD.
+
 2026-12-01  Giuliano Pintori <pintori@link.it>
 
 	* [Dipendenze] govpay-common 2.0.4 (rilascio stabile al posto di
