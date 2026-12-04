@@ -23,6 +23,10 @@
 		<wagon-ssh-external.version>3.5.3</wagon-ssh-external.version>
 
 		<owasp.falsePositives.dir>src/main/resources/owasp/falsePositives</owasp.falsePositives.dir>
+		<!-- Temporaneo: OSS Index (Sonatype) risponde 402 Payment Required e fa fallire
+		     dependency-check. Resta l'analisi sul database NVD. Da togliere quando le
+		     credenziali della CI saranno aggiornate a Sonatype Guide. -->
+		<owasp.ossindex.analyzer.enabled>false</owasp.ossindex.analyzer.enabled>
 
 		<sonar.coverage.exclusions>**/test/**,**/*Test*.java</sonar.coverage.exclusions>
 

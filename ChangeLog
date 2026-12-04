@@ -1,3 +1,10 @@
+2026-12-04  Giuliano Pintori <pintori@link.it>
+
+	* [Build] Analizzatore OSS Index di dependency-check disattivato
+	temporaneamente (owasp.ossindex.analyzer.enabled=false nel pom.xml):
+	Sonatype risponde 402 Payment Required e la build fallisce. Resta
+	l'analisi sul database NVD.
+
 2026-12-01  Giuliano Pintori <pintori@link.it>
 
 	* [Dipendenze] govpay-common 2.0.4 (rilascio stabile al posto di
