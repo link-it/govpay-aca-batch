@@ -186,6 +186,18 @@ Prima del primo avvio, nel database di GovPay devono esistere:
 
 L'immagine Docker crea entrambe da sola se `GOVPAY_ACA_POP_DB_SKIP=FALSE`. Gli script in `sql/cleanup/` cancellano i metadati delle esecuzioni vecchie e vanno pianificati periodicamente.
 
+#### Aggiornamento a GovPay 3.10.0
+
+Dalla 3.10.0 il core salva la causale del versamento in chiaro, non più codificata in base64, e la sua patch converte i dati esistenti (link-it/govpay#929). La vista `v_versamenti_gpd` deve leggere la colonna senza decodificarla: sui dati convertiti la vista precedente va in errore (PostgreSQL) o restituisce testo errato.
+
+Nello stesso aggiornamento, a batch fermo e dopo la patch 3.10.0 del core, si esegue `sql/<database>/patch/causale-in-chiaro.sql` con l'utente proprietario della vista. Lo script:
+
+- toglie solo la decodifica della causale dalla vista installata, che mantiene colonne, join, filtri e permessi aggiunti dall'installazione;
+- non modifica una vista già aggiornata, o che non contiene la decodifica, e lo segnala: si può rieseguire;
+- su MySQL richiede la versione 8.0 (MariaDB 10.0.5) e imposta come `DEFINER` della vista l'utente che lo esegue; su HSQL ricrea la vista standard.
+
+L'immagine Docker non lo esegue: `GOVPAY_ACA_POP_DB_SKIP=FALSE` crea solo le viste che mancano.
+
 ### Jar standalone
 
 Il jar usa `PropertiesLauncher`: la proprietà `loader.path` indica la directory dei driver JDBC. Configurazione minima per PostgreSQL, con lo scheduler interno:

@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -630,6 +631,47 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(0, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
+
+		} finally {
+			this.cleanDB();
+		}
+	}
+
+	@Test
+	@DisplayName("La causale, letta in chiaro dalla vista, e' la descrizione dell'opzione inviata a GPD (#84)")
+	void TC_12_SendTestCausaleInChiaro() throws Exception {
+		try {
+			String causale = "Tassa rifiuti: città di Forlì, è già pagata € 12,50";
+			VersamentoFullEntity versamento = this.creaVersamentoNonEseguito();
+			versamento.setCausaleVersamento(causale);
+			this.versamentoFullRepository.save(versamento);
+
+			AtomicReference<PaymentPositionModel> inviata = new AtomicReference<>();
+			Mockito.lenient()
+			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
+					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
+						@Override
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+							inviata.set(invocation.getArgument(1));
+							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
+						}
+					});
+
+			Mockito.lenient()
+			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
+					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
+						@Override
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
+						}
+					});
+
+			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
+
+			assertNotNull(inviata.get());
+			assertEquals(causale, inviata.get().getPaymentOption().get(0).getDescription());
+			assertEquals(0, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 
 		} finally {
 			this.cleanDB();

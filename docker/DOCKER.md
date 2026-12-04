@@ -18,12 +18,12 @@ Altre opzioni: `-t <repository>:<tag>` per il nome dell'immagine (default `linki
 | Percorso | Contenuto |
 |----------|-----------|
 | `/opt/govpay-aca/govpay-aca-batch.jar` | Applicazione |
-| `/opt/sql` | Contenuto di `sql.zip`: schema Spring Batch (`spring-batch/`), viste del batch (`<database>/create-db.sql`), svecchiamento dei metadati (`cleanup/`), versioni (`VERSION`) |
+| `/opt/sql` | Contenuto di `sql.zip`: schema Spring Batch (`spring-batch/`), viste del batch (`<database>/create-db.sql`) e loro aggiornamenti (`<database>/patch/`), svecchiamento dei metadati (`cleanup/`), versioni (`VERSION`) |
 | `/opt/hsqldb-2.7.4` | SqlTool, usato da `init_aca_db.sh` per creare schema e viste |
 | `/opt/jdbc-drivers` | Punto di montaggio dei driver JDBC, non inclusi (vedi [jdbc-drivers/README.md](jdbc-drivers/README.md)) |
 | `/var/log/govpay-aca/govpay-aca.log` | File di log dell'applicazione |
 | `/usr/local/bin/entrypoint.sh` | Costruisce la configurazione dalle variabili d'ambiente e avvia il batch |
-| `/usr/local/bin/init_aca_db.sh` | Crea le tabelle Spring Batch e le viste del batch che mancano, se `GOVPAY_ACA_POP_DB_SKIP=FALSE` |
+| `/usr/local/bin/init_aca_db.sh` | Crea le tabelle Spring Batch e le viste del batch che mancano, se `GOVPAY_ACA_POP_DB_SKIP=FALSE`. Non aggiorna le viste esistenti: gli script `<database>/patch/` si eseguono a mano (vedi [Aggiornamento a GovPay 3.10.0](../README.md#aggiornamento-a-govpay-3100)) |
 
 Il container gira con l'utente non privilegiato `govpay`.
 
