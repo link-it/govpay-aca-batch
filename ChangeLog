@@ -1,3 +1,14 @@
+2026-12-05  Giuliano Pintori <pintori@link.it>
+
+	* [Database] Causale del versamento in chiaro nel modello v3 (#84):
+	PosizioneDebitoriaGpdMapper legge la causale della rata senza
+	CausaleVersamentoCodec (descrizione della posizione se manca o e'
+	vuota); richiede govpay-common-pendenze con
+	link-it/govpay-common-pendenze#42.
+	patch/posizioni-debitorie-v3.sql rinominata patch/3.11.0.sql: la vista
+	legacy si elimina e si ricrea senza decodifica. README: aggiornamento a
+	GovPay 3.11.0.
+
 2026-12-04  Giuliano Pintori <pintori@link.it>
 
 	* [Database] Causale del versamento in chiaro (#84, link-it/govpay#929):

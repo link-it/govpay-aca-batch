@@ -38,7 +38,6 @@ import it.govpay.gpd.repository.SingoloVersamentoGpdRepository;
 import it.govpay.gpd.utils.Utils;
 import it.govpay.pendenze.model.StatoOpzionePagamento;
 import it.govpay.pendenze.model.TipologiaOpzionePagamento;
-import it.govpay.pendenze.service.CausaleVersamentoCodec;
 
 /**
  * Mapping di una {@link PosizioneDebitoriaGpdEntity} (modello v3 di
@@ -239,8 +238,9 @@ public abstract class PosizioneDebitoriaGpdMapper {
 		installment.setIuv(rata.getIuvVersamento());
 		installment.setAmount(amountMapper(rata.getImportoTotale()));
 
-		String descrizione = CausaleVersamentoCodec.decode(rata.getCausaleVersamento());
-		if (descrizione == null) {
+		// La causale e' in chiaro (#84, link-it/govpay#929): se manca si usa la descrizione della posizione.
+		String descrizione = rata.getCausaleVersamento();
+		if (descrizione == null || descrizione.isBlank()) {
 			descrizione = posizione.getDescrizione();
 		}
 		if (pianoRateale && rata.getNumeroRata() != null) {

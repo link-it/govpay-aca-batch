@@ -1,14 +1,25 @@
 -- Prerequisito: script di migrazione 01..04 di govpay-common-pendenze gia' applicati.
 
 -- 1. Vista legacy ristretta alle sole pendenze non appartenenti a una posizione debitoria v3
-CREATE OR ALTER VIEW v_versamenti_gpd AS
+-- Si elimina e si ricrea: la causale e' letta senza decodifica (#84), come nella
+-- patch 3.10.0.sql, da eseguire prima di questa.
+BEGIN
+    EXECUTE IMMEDIATE 'DROP VIEW v_versamenti_gpd';
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE != -942 THEN
+            RAISE;
+        END IF;
+END;
+/
+CREATE VIEW v_versamenti_gpd AS 
 SELECT versamenti.id,
     versamenti.cod_versamento_ente,
     versamenti.importo_totale,
     versamenti.stato_versamento,
     versamenti.data_validita,
     versamenti.data_scadenza,
-    CAST(N'' AS XML).value('xs:base64Binary(substring(sql:column("versamenti.causale_versamento"), 3))', 'VARBINARY(MAX)') as causale_versamento,
+    versamenti.causale_versamento AS causale_versamento,
     versamenti.debitore_identificativo,
     versamenti.debitore_tipo,
     versamenti.debitore_anagrafica,
@@ -32,12 +43,11 @@ SELECT versamenti.id,
     uo.uo_denominazione AS uo_denominazione,
     versamenti.data_ultima_modifica_aca,
     versamenti.data_ultima_comunicazione_aca
-    FROM versamenti
-	JOIN domini ON versamenti.id_dominio = domini.id
+    FROM versamenti 
+	JOIN domini ON versamenti.id_dominio = domini.id 
 	JOIN applicazioni ON versamenti.id_applicazione = applicazioni.id
 	LEFT JOIN uo ON versamenti.id_uo = uo.id
     WHERE versamenti.id_opzione_pagamento IS NULL;
-GO
 
 -- 2. Nuove viste del modello v3
 -- Posizione debitoria (documenti) gestita col modello v3 di govpay-common-pendenze:
@@ -65,11 +75,10 @@ SELECT documenti.id,
 	JOIN applicazioni ON documenti.id_applicazione = applicazioni.id
 	LEFT JOIN uo ON documenti.id_unita_operativa = uo.id
     WHERE EXISTS (SELECT 1 FROM opzioni_pagamento op JOIN pd_debitori pdd ON op.id_pd_debitore = pdd.id WHERE pdd.id_documento = documenti.id)
-      AND (documenti.data_pubblicazione IS NULL OR documenti.data_pubblicazione <= CAST(GETDATE() AS DATE));
+      AND (documenti.data_pubblicazione IS NULL OR documenti.data_pubblicazione <= CURRENT_DATE);
 
 
 -- Opzioni di pagamento (PaymentOptionModelV3)
-GO
 CREATE VIEW v_opzioni_pagamento_gpd AS
 SELECT op.id,
     pdd.id_documento,
@@ -95,7 +104,6 @@ SELECT op.id,
 
 
 -- Pendenze come rate dell'opzione (InstallmentModel)
-GO
 CREATE VIEW v_pendenze_gpd AS
 SELECT versamenti.id,
     versamenti.id_opzione_pagamento,
@@ -114,7 +122,6 @@ SELECT versamenti.id,
     FROM versamenti
 	JOIN opzioni_pagamento ON versamenti.id_opzione_pagamento = opzioni_pagamento.id
 	JOIN pd_debitori ON opzioni_pagamento.id_pd_debitore = pd_debitori.id;
-GO
 
 -- 3. Indice per la query di selezione del batch
 CREATE INDEX idx_doc_data_modifica_aca ON documenti (data_ultima_modifica_aca);

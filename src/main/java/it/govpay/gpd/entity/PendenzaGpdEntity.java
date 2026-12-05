@@ -62,8 +62,7 @@ public class PendenzaGpdEntity {
 	@Column(name = "numero_avviso")
 	private String numeroAvviso;
 
-	// Formato grezzo di colonna (CausaleSemplice del monolite, "01 "+base64) - non
-	// decodificato qui: va letto con CausaleVersamentoCodec.decode, nullable.
+	// Causale in chiaro (#84, link-it/govpay#929), nullable.
 	@Column(name = "causale_versamento")
 	private String causaleVersamento;
 
