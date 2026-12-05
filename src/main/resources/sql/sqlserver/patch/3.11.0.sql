@@ -1,47 +1,18 @@
 -- Prerequisito: script di migrazione 01..04 di govpay-common-pendenze gia' applicati.
 
 -- 1. Vista legacy ristretta alle sole pendenze non appartenenti a una posizione debitoria v3
-DROP VIEW v_versamenti_gpd IF EXISTS;
--- La causale e' '01 ' || base64(UTF-8), come la scrive Versamento.CausaleSemplice
--- del core: la vista la decodifica come negli altri dialetti (issue #81).
--- HSQLDB decodifica il base64 ma non converte byte UTF-8 in testo: lo fa la query
--- ricorsiva 'decodifica', un carattere per passo, sulla rappresentazione
--- esadecimale dei byte. Un byte che non puo' aprire un carattere diventa U+FFFD;
--- i caratteri oltre U+FFFF si compongono come coppia surrogata, perche' CHAR()
--- tiene solo i 16 bit bassi del codice. La validita' del base64 si controlla
--- prima, perche' la decodifica di un testo non valido interromperebbe la query:
--- una causale assente o non decodificabile e' NULL.
--- E' una query e non una funzione perche' il corpo BEGIN ... END di una routine
--- non sopravvive a un esecutore che divide lo script a ogni ';'.
-CREATE VIEW v_versamenti_gpd AS
-WITH RECURSIVE decodifica (id, h, pos, testo) AS (
-    SELECT v.id, LOWER(RAWTOHEX(FROM_BASE64(SUBSTRING(v.causale_versamento, 4)))), 1, CAST('' AS VARCHAR(1024))
-      FROM versamenti v
-     WHERE SUBSTRING(v.causale_versamento, 1, 3) = '01 '
-       AND REGEXP_MATCHES(SUBSTRING(v.causale_versamento, 4), '[A-Za-z0-9+/]+={0,2}')
-       AND MOD(CHAR_LENGTH(SUBSTRING(v.causale_versamento, 4)), 4) = 0
-    UNION ALL
-    SELECT id, h,
-           pos + 2 * CASE WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) < 192 THEN 1
-                       WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 240 THEN 4
-                       WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 224 THEN 3
-                       ELSE 2 END,
-           testo || CASE WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) < 128 THEN CHAR(((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1))
-                       WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) < 192 THEN CHAR(65533)
-                       WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 240 THEN CHAR(55232 + (((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) - 240) * 256 + (((POSITION(SUBSTRING(h, pos + 2, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 2 + 1, 1) IN '0123456789abcdef') - 1) - 128) * 4 + (((POSITION(SUBSTRING(h, pos + 4, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 4 + 1, 1) IN '0123456789abcdef') - 1) - 128) / 16)
-                                            || CHAR(56320 + MOD(((POSITION(SUBSTRING(h, pos + 4, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 4 + 1, 1) IN '0123456789abcdef') - 1) - 128, 16) * 64 + ((POSITION(SUBSTRING(h, pos + 6, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 6 + 1, 1) IN '0123456789abcdef') - 1) - 128)
-                       WHEN ((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) >= 224 THEN CHAR((((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) - 224) * 4096 + (((POSITION(SUBSTRING(h, pos + 2, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 2 + 1, 1) IN '0123456789abcdef') - 1) - 128) * 64 + ((POSITION(SUBSTRING(h, pos + 4, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 4 + 1, 1) IN '0123456789abcdef') - 1) - 128)
-                       ELSE CHAR((((POSITION(SUBSTRING(h, pos, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 1, 1) IN '0123456789abcdef') - 1) - 192) * 64 + ((POSITION(SUBSTRING(h, pos + 2, 1) IN '0123456789abcdef') - 1) * 16 + POSITION(SUBSTRING(h, pos + 2 + 1, 1) IN '0123456789abcdef') - 1) - 128) END
-      FROM decodifica
-     WHERE pos < CHAR_LENGTH(h)
-)
+-- Si elimina e si ricrea: la causale e' letta senza decodifica (#84), come nella
+-- patch 3.10.0.sql, da eseguire prima di questa.
+DROP VIEW IF EXISTS v_versamenti_gpd;
+GO
+CREATE VIEW v_versamenti_gpd AS 
 SELECT versamenti.id,
     versamenti.cod_versamento_ente,
     versamenti.importo_totale,
     versamenti.stato_versamento,
     versamenti.data_validita,
     versamenti.data_scadenza,
-    causali.testo AS causale_versamento,
+    versamenti.causale_versamento AS causale_versamento,
     versamenti.debitore_identificativo,
     versamenti.debitore_tipo,
     versamenti.debitore_anagrafica,
@@ -65,12 +36,12 @@ SELECT versamenti.id,
     uo.uo_denominazione AS uo_denominazione,
     versamenti.data_ultima_modifica_aca,
     versamenti.data_ultima_comunicazione_aca
-    FROM versamenti
-	JOIN domini ON versamenti.id_dominio = domini.id
+    FROM versamenti 
+	JOIN domini ON versamenti.id_dominio = domini.id 
 	JOIN applicazioni ON versamenti.id_applicazione = applicazioni.id
 	LEFT JOIN uo ON versamenti.id_uo = uo.id
-	LEFT JOIN (SELECT id, testo FROM decodifica WHERE pos >= CHAR_LENGTH(h)) causali ON causali.id = versamenti.id
     WHERE versamenti.id_opzione_pagamento IS NULL;
+GO
 
 -- 2. Nuove viste del modello v3
 -- Posizione debitoria (documenti) gestita col modello v3 di govpay-common-pendenze:
@@ -98,10 +69,11 @@ SELECT documenti.id,
 	JOIN applicazioni ON documenti.id_applicazione = applicazioni.id
 	LEFT JOIN uo ON documenti.id_unita_operativa = uo.id
     WHERE EXISTS (SELECT 1 FROM opzioni_pagamento op JOIN pd_debitori pdd ON op.id_pd_debitore = pdd.id WHERE pdd.id_documento = documenti.id)
-      AND (documenti.data_pubblicazione IS NULL OR documenti.data_pubblicazione <= CURRENT_DATE);
+      AND (documenti.data_pubblicazione IS NULL OR documenti.data_pubblicazione <= CAST(GETDATE() AS DATE));
 
 
 -- Opzioni di pagamento (PaymentOptionModelV3)
+GO
 CREATE VIEW v_opzioni_pagamento_gpd AS
 SELECT op.id,
     pdd.id_documento,
@@ -127,6 +99,7 @@ SELECT op.id,
 
 
 -- Pendenze come rate dell'opzione (InstallmentModel)
+GO
 CREATE VIEW v_pendenze_gpd AS
 SELECT versamenti.id,
     versamenti.id_opzione_pagamento,
@@ -145,6 +118,7 @@ SELECT versamenti.id,
     FROM versamenti
 	JOIN opzioni_pagamento ON versamenti.id_opzione_pagamento = opzioni_pagamento.id
 	JOIN pd_debitori ON opzioni_pagamento.id_pd_debitore = pd_debitori.id;
+GO
 
 -- 3. Indice per la query di selezione del batch
 CREATE INDEX idx_doc_data_modifica_aca ON documenti (data_ultima_modifica_aca);

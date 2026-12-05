@@ -76,7 +76,6 @@ import it.govpay.gpd.test.utils.VersamentoUtils;
 import it.govpay.gpd.test.costanti.Costanti;
 import it.govpay.pendenze.model.StatoOpzionePagamento;
 import it.govpay.pendenze.model.TipologiaOpzionePagamento;
-import it.govpay.pendenze.service.CausaleVersamentoCodec;
 
 /**
  * Verifica end-to-end dello step {@code spedizionePosizioneDebitoriaStep} (reader +
@@ -352,7 +351,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 				TipologiaOpzionePagamento.SOLUZIONE_UNICA, StatoOpzionePagamento.DISPONIBILE);
 		VersamentoFullEntity rata = PosizioneDebitoriaUtils.creaRata(versamentoFullRepository, applicazioneRepository, dominioRepository,
 				opzione.getId(), "DOC-008", 1, 10.00, StatoVersamento.NON_ESEGUITO);
-		rata.setCausaleVersamento(CausaleVersamentoCodec.encode("Causale specifica della rata"));
+		rata.setCausaleVersamento("Causale specifica della rata");
 		versamentoFullRepository.save(rata);
 
 		Mockito.lenient().when(gpdApiV3.createPositionWithHttpInfo(any(), any(), any(), any()))
