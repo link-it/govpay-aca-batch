@@ -1,3 +1,10 @@
+2026-12-05  Giuliano Pintori <pintori@link.it>
+
+	* [Dipendenze] govpay-bom 2.0.6-SNAPSHOT: analizzatore OSS Index di
+	OWASP dependency-check disattivato di default (l'analisi usa il
+	database NVD), override di MySQL Connector/J rimosso perche' Spring Boot
+	4.1.3 gestisce gia' la stessa 26.10.0.
+
 2026-12-01  Giuliano Pintori <pintori@link.it>
 
 	* [Dipendenze] govpay-common 2.0.4 (rilascio stabile al posto di
