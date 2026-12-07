@@ -1,11 +1,11 @@
-CREATE VIEW v_versamenti_gpd AS 
+CREATE VIEW v_versamenti_gpd AS
 SELECT versamenti.id,
     versamenti.cod_versamento_ente,
     versamenti.importo_totale,
     versamenti.stato_versamento,
     versamenti.data_validita,
     versamenti.data_scadenza,
-    CAST(DECRYPT(SUBSTRING(versamenti.causale_versamento, 3), 'password') AS VARCHAR(1024)) AS causale_versamento,
+    versamenti.causale_versamento AS causale_versamento,
     versamenti.debitore_identificativo,
     versamenti.debitore_tipo,
     versamenti.debitore_anagrafica,
