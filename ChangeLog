@@ -1,5 +1,8 @@
 2026-12-07  Giuliano Pintori <pintori@link.it>
 
+	* [Dipendenze] govpay-common 2.0.5 (era 2.0.4): parent govpay-bom 2.0.6, nessuna
+	modifica di codice.
+
 	* [Dipendenze] govpay-bom 2.0.6 (rilascio stabile al posto di
 	2.0.6-SNAPSHOT): Swagger v3 2.2.56, Swagger UI 5.36.0, analizzatore OSS
 	Index di OWASP dependency-check disattivato di default.
