@@ -1,3 +1,10 @@
+2026-12-09  Giuliano Pintori <pintori@link.it>
+
+	* [Build] Correzione: le release usano il token automatico del workflow
+	(github.token) al posto del secret GH_TOKEN, che e' vuoto. Con il secret
+	vuoto l'upload dei report della scansione dell'immagine falliva (gh exit
+	code 4) e il push dell'immagine Docker veniva saltato.
+
 2026-12-07  Giuliano Pintori <pintori@link.it>
 
 	* [Dipendenze] govpay-common 2.0.5 (era 2.0.4): parent govpay-bom 2.0.6, nessuna
