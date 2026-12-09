@@ -1,5 +1,35 @@
 2026-12-09  Giuliano Pintori <pintori@link.it>
 
+	* [Documentazione] Voci della 2.0.1 mancanti nel ChangeLog, riportate
+	anche nelle note di rilascio:
+	- [Configurazione] it.govpay.gpd.batch.stale-threshold-minutes diventa
+	  govpay.batch.stale-threshold-minutes (GOVPAY_BATCH_STALETHRESHOLDMINUTES),
+	  il nome comune a tutti i batch (#45). Il vecchio nome non e' piu' letto:
+	  chi lo aveva impostato torna al default di 120 minuti.
+	- [Batch] Avvio dei job da govpay-common (#45): runner cron e schedulato e
+	  controllo delle esecuzioni concorrenti usano le classi comuni; rimosso
+	  PreventConcurrentJobLauncher.
+	- [API REST] GET /api/batch/executions rispondeva 500: registrate le
+	  entity dei metadati Spring Batch di govpay-common. Informazioni del batch
+	  allineate agli altri batch, con nome e descrizione del componente.
+	- [Sicurezza] L'entrypoint dell'immagine non scrive piu' la password del
+	  database nel log di debug (tolto set -x); l'init del database rimuove
+	  il file rc di SqlTool, che contiene la password.
+	- [Docker] Le viste del batch si creano anche se le tabelle Spring Batch
+	  esistono gia'; su Oracle il controllo delle tabelle non le trovava e
+	  rieseguiva lo schema a ogni avvio.
+	- [Docker] Rimosse dal Dockerfile variabili che nessuno leggeva
+	  (chunk-size e soglia temporale con nomi sbagliati, LOGGING_DIRECTORYPATH,
+	  LOGGING_FILEPREFIX).
+	- [Docker] Dockerfile.github: curl -f sul download di sql.zip (#50).
+	- [Build] Profilo war con il layout WAR dello spring-boot-maven-plugin:
+	  con il layout ZIP il war non era installabile.
+	- [Pipeline] Scansione dell'immagine con Trivy e Grype (#53); versioni
+	  SNAPSHOT sui rami e immagine docker-dev (#49); sonarqube-scan-action v8.
+	- [Documentazione] README allineato al modello comune dei progetti GovPay.
+
+	* [Build] Avvio della versione 2.0.2-SNAPSHOT.
+
 	* Rilasciata versione 2.0.1, da usare con GovPay 3.10.0 o successivo:
 	la vista v_versamenti_gpd legge la causale in chiaro (#84).
 
