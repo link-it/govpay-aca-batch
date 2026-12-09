@@ -186,6 +186,23 @@ Prima del primo avvio, nel database di GovPay devono esistere:
 
 L'immagine Docker crea entrambe da sola se `GOVPAY_ACA_POP_DB_SKIP=FALSE`. Gli script in `sql/cleanup/` cancellano i metadati delle esecuzioni vecchie e vanno pianificati periodicamente.
 
+#### Aggiornamento a GovPay 3.10.0
+
+Dalla 3.10.0 il core salva la causale del versamento in chiaro, non più codificata in base64, e la sua patch converte i dati esistenti (link-it/govpay#929). La vista `v_versamenti_gpd` deve leggere la colonna senza decodificarla: sui dati convertiti la vista precedente va in errore (PostgreSQL) o restituisce testo errato.
+
+Nello stesso aggiornamento, a batch fermo e dopo la patch 3.10.0 del core, si esegue `sql/<database>/patch/3.10.0.sql`: elimina `v_versamenti_gpd` e la ricrea nella forma di `create-db.sql`. Personalizzazioni della vista fatte sull'installazione, come filtri aggiuntivi, e permessi dati su di essa ad altri utenti vanno riapplicati dopo lo script.
+
+L'immagine Docker non esegue gli script di aggiornamento: `GOVPAY_ACA_POP_DB_SKIP=FALSE` crea solo le viste che mancano.
+
+#### Aggiornamento a GovPay 3.11.0
+
+Dopo la patch 3.11.0 del core e gli script di migrazione `01`..`04` di `govpay-common-pendenze`, si esegue `sql/<database>/patch/3.11.0.sql`, a batch fermo. Lo script:
+
+- ricrea `v_versamenti_gpd` ristretta alle pendenze che non appartengono a una posizione debitoria v3, con la causale letta senza decodifica: chi arriva dalla 3.9 esegue prima `patch/3.10.0.sql`;
+- crea le viste del modello v3 (`v_posizioni_debitorie_gpd`, `v_opzioni_pagamento_gpd`, `v_pendenze_gpd`) e l'indice su `documenti.data_ultima_modifica_aca`.
+
+Come per la 3.10.0, personalizzazioni e permessi di `v_versamenti_gpd` vanno riapplicati dopo lo script.
+
 ### Jar standalone
 
 Il jar usa `PropertiesLauncher`: la proprietà `loader.path` indica la directory dei driver JDBC. Configurazione minima per PostgreSQL, con lo scheduler interno:

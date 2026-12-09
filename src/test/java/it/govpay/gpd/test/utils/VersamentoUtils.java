@@ -1,9 +1,7 @@
 package it.govpay.gpd.test.utils;
 
-import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.Random;
 
@@ -261,7 +259,7 @@ public class VersamentoUtils {
         
         VersamentoFullEntity versamentoFullEntity = new VersamentoFullEntity();
         
-        versamentoFullEntity.setCausaleVersamento(VersamentoUtils.encode(causaleVersamento));
+        versamentoFullEntity.setCausaleVersamento(causaleVersamento);
         versamentoFullEntity.setIdApplicazione(idApplicazione);
         versamentoFullEntity.setIdDominio(idDominio);
         versamentoFullEntity.setCodVersamentoEnte(codVersamentoEnte);
@@ -382,11 +380,6 @@ public class VersamentoUtils {
 
         return stringBuilder.toString();
     }
-	
-	public static String encode(String causale){
-		if(causale == null) return null;
-		return "01 " + Base64.getEncoder().encodeToString(causale.getBytes(StandardCharsets.UTF_8));
-	}
 	
 	public static long countVersamentiDaSpedire(VersamentoGpdRepository versamentoGpdRepository, Integer numeroGiorni) {
 		Specification<VersamentoGpdEntity> spec = VersamentoFilters.creaFiltriRicercaVersamentiDaSpedire(numeroGiorni);

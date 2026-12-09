@@ -1,14 +1,17 @@
 -- Prerequisito: script di migrazione 01..04 di govpay-common-pendenze gia' applicati.
 
 -- 1. Vista legacy ristretta alle sole pendenze non appartenenti a una posizione debitoria v3
-CREATE OR REPLACE VIEW v_versamenti_gpd AS
+-- Si elimina e si ricrea: la causale e' letta senza decodifica (#84), come nella
+-- patch 3.10.0.sql, da eseguire prima di questa.
+DROP VIEW v_versamenti_gpd IF EXISTS;
+CREATE VIEW v_versamenti_gpd AS
 SELECT versamenti.id,
     versamenti.cod_versamento_ente,
     versamenti.importo_totale,
     versamenti.stato_versamento,
     versamenti.data_validita,
     versamenti.data_scadenza,
-    cast(FROM_BASE64(substring(versamenti.causale_versamento, 3)) as char) as causale_versamento,
+    versamenti.causale_versamento AS causale_versamento,
     versamenti.debitore_identificativo,
     versamenti.debitore_tipo,
     versamenti.debitore_anagrafica,
@@ -32,8 +35,8 @@ SELECT versamenti.id,
     uo.uo_denominazione AS uo_denominazione,
     versamenti.data_ultima_modifica_aca,
     versamenti.data_ultima_comunicazione_aca
-    FROM versamenti
-	JOIN domini ON versamenti.id_dominio = domini.id
+    FROM versamenti 
+	JOIN domini ON versamenti.id_dominio = domini.id 
 	JOIN applicazioni ON versamenti.id_applicazione = applicazioni.id
 	LEFT JOIN uo ON versamenti.id_uo = uo.id
     WHERE versamenti.id_opzione_pagamento IS NULL;
