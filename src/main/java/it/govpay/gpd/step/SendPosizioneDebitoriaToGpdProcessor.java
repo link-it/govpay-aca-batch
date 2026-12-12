@@ -2,7 +2,6 @@ package it.govpay.gpd.step;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
-import java.text.MessageFormat;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -25,6 +24,7 @@ import tools.jackson.databind.ObjectMapper;
 import it.govpay.gpd.client.v3.beans.PaymentPositionModelResponseV3;
 import it.govpay.gpd.client.v3.beans.PaymentPositionModelResponseV3.StatusEnum;
 import it.govpay.gpd.client.v3.beans.PaymentPositionModelV3;
+import it.govpay.gpd.costanti.Costanti;
 import it.govpay.gpd.entity.OpzionePagamentoGpdEntity;
 import it.govpay.gpd.entity.PendenzaGpdEntity;
 import it.govpay.gpd.entity.PosizioneDebitoriaGpdEntity;
@@ -81,9 +81,10 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 	public static final String AGGIORNAMENTO_POSIZIONE_SUL_GPD_COMPLETATO_CON_ESITO = "Aggiornamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con esito [{}].";
 	public static final String ANNULLAMENTO_POSIZIONE_SUL_GPD_COMPLETATO_CON_ESITO = "Annullamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con esito [{}].";
 
-	private static final String ERROR_MSG_GPD_NON_RAGGIUNGIBILE = "GPD non raggiungibile: {0}";
+	private static final String ERROR_MSG_GPD_NON_RAGGIUNGIBILE = "GPD non raggiungibile: {}";
+	private static final String ERRORE_DESERIALIZZAZIONE_METADATA = "Errore nella deserializzazione dei metadata";
 
-	private Logger logger = LoggerFactory.getLogger(SendPosizioneDebitoriaToGpdProcessor.class);
+	private static final Logger logger = LoggerFactory.getLogger(SendPosizioneDebitoriaToGpdProcessor.class);
 
 	private final PosizioneDebitoriaGpdMapperImpl posizioneDebitoriaGpdMapper;
 	private final GpdApiService gpdApiService;
@@ -163,14 +164,14 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 
 	public PosizioneDebitoriaGpdEntity createPosition(PosizioneDebitoriaGpdEntity item) {
 		logger.info("Caricamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD...", item.getCodApplicazione(), item.getCodDocumento());
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 		String xRequestId = Utils.creaXRequestId();
 
 		if (hasRataSenzaIuv(item)) {
 			logger.warn("IUV non presente su almeno una rata della Posizione debitoria [IdA2A:{}, CodDocumento:{}], caricamento non verra' effettuato.",
 					item.getCodApplicazione(), item.getCodDocumento());
 			HttpClientErrorException e = new HttpClientErrorException(HttpStatusCode.valueOf(400), "IUV non presente", new byte[0], Charset.defaultCharset());
-			this.gdeService.salvaCreatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e);
+			this.gdeService.salvaCreatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e);
 			return esito(Esito.SCARTATA_DEFINITIVAMENTE, item);
 		}
 
@@ -180,8 +181,8 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		} catch (IOException e) {
 			logger.warn("Errore nella deserializzazione dei metadata della Posizione debitoria [IdA2A:{}, CodDocumento:{}], caricamento non verra' effettuato.",
 					item.getCodApplicazione(), item.getCodDocumento());
-			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), "Errore nella deserializzazione dei metadata", new byte[0], Charset.defaultCharset());
-			this.gdeService.salvaCreatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e1);
+			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), ERRORE_DESERIALIZZAZIONE_METADATA, new byte[0], Charset.defaultCharset());
+			this.gdeService.salvaCreatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e1);
 			return esito(Esito.SCARTATA_DEFINITIVAMENTE, item);
 		}
 
@@ -189,7 +190,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 			logger.info("Nessuna opzione valida da spedire per la Posizione debitoria [IdA2A:{}, CodDocumento:{}] (rate tutte scadute o date incongruenti): nessun invio.",
 					item.getCodApplicazione(), item.getCodDocumento());
 			HttpClientErrorException e = new HttpClientErrorException(HttpStatusCode.valueOf(400), "Nessuna opzione valida da spedire", new byte[0], Charset.defaultCharset());
-			this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, null, e);
+			this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e);
 			return esito(Esito.SCARTATA_DEFINITIVAMENTE, item);
 		}
 
@@ -211,7 +212,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 			HttpStatusCode statusCode, String xRequestId, OffsetDateTime dataStart, ResponseEntity<PaymentPositionModelV3> responseEntity) {
 		PaymentPositionModelResponseV3 positionModelResponse;
 		if (statusCode.value() == 201) {
-			this.gdeService.salvaCreatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity);
+			this.gdeService.salvaCreatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity);
 
 			positionModelResponse = this.getPosition(item);
 
@@ -239,7 +240,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 			positionModelResponse = this.getPosition(item);
 
 			if (positionModelResponse != null) {
-				this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null);
+				this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null);
 
 				if (positionModelResponse.getStatus() == StatusEnum.DRAFT) {
 					return this.publishPosition(item);
@@ -248,7 +249,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 			}
 		}
 
-		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null);
+		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null);
 		return esito(Esito.RINVIATA, item);
 	}
 
@@ -268,7 +269,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 				PaymentPositionModelResponseV3 positionModelResponse = this.getPosition(item);
 
 				if (positionModelResponse != null) {
-					this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+					this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 
 					if (positionModelResponse.getStatus() == StatusEnum.DRAFT) {
 						return this.publishPosition(item);
@@ -279,11 +280,11 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		} else if (e instanceof HttpServerErrorException httpServerError) {
 			this.logErrorResponse(httpServerError);
 		} else if (e instanceof ResourceAccessException) {
-			logger.error(MessageFormat.format(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage()), e);
+			logger.error(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage(), e);
 		}
 
 		logger.info("Caricamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con errore.", item.getCodApplicazione(), item.getCodDocumento());
-		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 		return esito(Esito.RINVIATA, item);
 	}
 
@@ -293,9 +294,9 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		logger.info("Caricamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con errore 403 Forbidden, EC non abilitato all'invio sul GPD.",
 				item.getCodApplicazione(), item.getCodDocumento());
 
-		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 
-		return Boolean.TRUE.equals(this.scartaErrore403) ? esito(Esito.SCARTATA_DEFINITIVAMENTE, item) : esito(Esito.RINVIATA, item);
+		return esito(Boolean.TRUE.equals(this.scartaErrore403) ? Esito.SCARTATA_DEFINITIVAMENTE : Esito.RINVIATA, item);
 	}
 
 	public PosizioneDebitoriaGpdEntity updatePosition(PosizioneDebitoriaGpdEntity item) {
@@ -304,23 +305,23 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		if (hasRataSenzaIuv(item)) {
 			logger.warn("IUV non presente su almeno una rata della Posizione debitoria [IdA2A:{}, CodDocumento:{}], aggiornamento non verra' effettuato.",
 					item.getCodApplicazione(), item.getCodDocumento());
-			OffsetDateTime dataStart = OffsetDateTime.now();
+			OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 			String xRequestId = Utils.creaXRequestId();
 			HttpClientErrorException e = new HttpClientErrorException(HttpStatusCode.valueOf(400), "IUV non presente", new byte[0], Charset.defaultCharset());
-			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e, true);
+			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e, true);
 			return esito(Esito.SCARTATA_DEFINITIVAMENTE, item);
 		}
 
 		PaymentPositionModelV3 paymentPositionModel;
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 		String xRequestId = Utils.creaXRequestId();
 		try {
 			paymentPositionModel = this.posizioneDebitoriaGpdMapper.posizioneDebitoriaGpdToPaymentPositionModelV3(item);
 		} catch (IOException e) {
 			logger.warn("Errore nella deserializzazione dei metadata della Posizione debitoria [IdA2A:{}, CodDocumento:{}], aggiornamento non verra' effettuato.",
 					item.getCodApplicazione(), item.getCodDocumento());
-			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), "Errore nella deserializzazione dei metadata", new byte[0], Charset.defaultCharset());
-			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e1, true);
+			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), ERRORE_DESERIALIZZAZIONE_METADATA, new byte[0], Charset.defaultCharset());
+			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e1, true);
 			return esito(Esito.SCARTATA_DEFINITIVAMENTE, item);
 		}
 
@@ -328,7 +329,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 			logger.info("Nessuna opzione valida da spedire per l'aggiornamento della Posizione debitoria [IdA2A:{}, CodDocumento:{}] (rate tutte scadute o date incongruenti): nessun invio.",
 					item.getCodApplicazione(), item.getCodDocumento());
 			HttpClientErrorException e = new HttpClientErrorException(HttpStatusCode.valueOf(400), "Nessuna opzione valida da spedire", new byte[0], Charset.defaultCharset());
-			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, null, e, true);
+			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e, true);
 			return esito(Esito.SCARTATA_DEFINITIVAMENTE, item);
 		}
 
@@ -367,7 +368,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 	 * {@link #eliminaPosizione}.
 	 */
 	private Esito ritiraPosizione(PosizioneDebitoriaGpdEntity item) {
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 		String xRequestId = Utils.creaXRequestId();
 
 		PaymentPositionModelV3 paymentPositionModel;
@@ -376,8 +377,8 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		} catch (IOException e) {
 			logger.warn("Errore nella deserializzazione dei metadata della Posizione debitoria [IdA2A:{}, CodDocumento:{}], ritiro non effettuato.",
 					item.getCodApplicazione(), item.getCodDocumento());
-			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), "Errore nella deserializzazione dei metadata", new byte[0], Charset.defaultCharset());
-			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e1, false);
+			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), ERRORE_DESERIALIZZAZIONE_METADATA, new byte[0], Charset.defaultCharset());
+			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e1, false);
 			return Esito.RINVIATA;
 		}
 
@@ -394,23 +395,23 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 					item.getCodApplicazione(), item.getCodDocumento(), responseEntity.getStatusCode().value());
 
 			if (responseEntity.getStatusCode().value() == 200) {
-				this.gdeService.salvaUpdatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, false);
+				this.gdeService.salvaUpdatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, false);
 				return Esito.INVIATA;
 			}
 
-			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null, false);
+			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null, false);
 			return Esito.RINVIATA;
 		} catch (HttpClientErrorException e) {
 			this.logErrorResponse(e);
-			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e, false);
+			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e, false);
 			return e.getStatusCode().value() == 404 ? Esito.NESSUN_INVIO_NECESSARIO : Esito.RINVIATA;
 		} catch (HttpServerErrorException e) {
 			this.logErrorResponse(e);
-			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e, false);
+			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e, false);
 			return Esito.RINVIATA;
 		} catch (ResourceAccessException e) {
-			logger.error(MessageFormat.format(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage()), e);
-			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e, false);
+			logger.error(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage(), e);
+			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e, false);
 			return Esito.RINVIATA;
 		}
 	}
@@ -419,7 +420,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		logger.info("Annullamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] attraverso modifica stato in DRAFT sul GPD...",
 				item.getCodApplicazione(), item.getCodDocumento());
 
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 		String xRequestId = Utils.creaXRequestId();
 		PaymentPositionModelV3 paymentPositionModel;
 		try {
@@ -427,8 +428,8 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		} catch (IOException e) {
 			logger.warn("Errore nella deserializzazione dei metadata della Posizione debitoria [IdA2A:{}, CodDocumento:{}], annullamento non verra' effettuato.",
 					item.getCodApplicazione(), item.getCodDocumento());
-			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), "Errore nella deserializzazione dei metadata", new byte[0], Charset.defaultCharset());
-			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e1, false);
+			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), ERRORE_DESERIALIZZAZIONE_METADATA, new byte[0], Charset.defaultCharset());
+			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e1, false);
 			return esito(Esito.SCARTATA_DEFINITIVAMENTE, item);
 		}
 
@@ -451,7 +452,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		logger.info("Posizione debitoria [IdA2A:{}, CodDocumento:{}] senza opzioni inviabili (rate scadute): eliminazione dal GPD.",
 				item.getCodApplicazione(), item.getCodDocumento());
 
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 		String xRequestId = Utils.creaXRequestId();
 		ResponseEntity<String> responseEntity = null;
 		try {
@@ -461,23 +462,23 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 					item.getCodApplicazione(), item.getCodDocumento(), responseEntity.getStatusCode().value());
 
 			if (responseEntity.getStatusCode().value() == 200) {
-				this.gdeService.salvaDeletePositionOk(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity);
+				this.gdeService.salvaDeletePositionOk(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity);
 				return Esito.INVIATA;
 			}
 
-			this.gdeService.salvaDeletePositionKo(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null);
+			this.gdeService.salvaDeletePositionKo(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null);
 			return Esito.RINVIATA;
 		} catch (HttpClientErrorException e) {
 			this.logErrorResponse(e);
-			this.gdeService.salvaDeletePositionKo(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+			this.gdeService.salvaDeletePositionKo(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 			return e.getStatusCode().value() == 404 ? Esito.NESSUN_INVIO_NECESSARIO : Esito.RINVIATA;
 		} catch (HttpServerErrorException e) {
 			this.logErrorResponse(e);
-			this.gdeService.salvaDeletePositionKo(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+			this.gdeService.salvaDeletePositionKo(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 			return Esito.RINVIATA;
 		} catch (ResourceAccessException e) {
-			logger.error(MessageFormat.format(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage()), e);
-			this.gdeService.salvaDeletePositionKo(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+			logger.error(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage(), e);
+			this.gdeService.salvaDeletePositionKo(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 			return Esito.RINVIATA;
 		}
 	}
@@ -506,14 +507,14 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 	private PosizioneDebitoriaGpdEntity handleUpdatePositionResponse(PosizioneDebitoriaGpdEntity item, PaymentPositionModelV3 paymentPositionModel,
 			HttpStatusCode statusCode, String xRequestId, OffsetDateTime dataStart, ResponseEntity<PaymentPositionModelV3> responseEntity, boolean isAggiornamento) {
 		if (statusCode.value() == 200) {
-			this.gdeService.salvaUpdatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, isAggiornamento);
+			this.gdeService.salvaUpdatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, isAggiornamento);
 			return esito(Esito.INVIATA, item);
 		}
 
 		if (statusCode.value() == 404 && isAggiornamento) {
 			logger.info("Aggiornamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con errore 404, la posizione non risulta mai creata: tento il recupero con una creazione.",
 					item.getCodApplicazione(), item.getCodDocumento());
-			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null, isAggiornamento);
+			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null, isAggiornamento);
 			return this.createPosition(item);
 		}
 
@@ -523,11 +524,11 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 			// si marca come comunicata per escluderla dal prossimo run.
 			logger.info("Aggiornamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con errore {}.",
 					item.getCodApplicazione(), item.getCodDocumento(), statusCode.value());
-			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null, isAggiornamento);
+			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null, isAggiornamento);
 			return esito(Esito.SCARTATA_DEFINITIVAMENTE, item);
 		}
 
-		this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null, isAggiornamento);
+		this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null, isAggiornamento);
 		return esito(Esito.RINVIATA, item);
 	}
 
@@ -540,24 +541,24 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 			if (httpClientError.getStatusCode().value() == 404 && isAggiornamento) {
 				logger.info("Aggiornamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con errore 404, la posizione non risulta mai creata: tento il recupero con una creazione.",
 						item.getCodApplicazione(), item.getCodDocumento());
-				this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e, isAggiornamento);
+				this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e, isAggiornamento);
 				return this.createPosition(item);
 			}
 
 			if (httpClientError.getStatusCode().value() == 404 || httpClientError.getStatusCode().value() == 409) {
 				logger.info("Aggiornamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con errore {}.",
 						item.getCodApplicazione(), item.getCodDocumento(), httpClientError.getStatusCode().value());
-				this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e, isAggiornamento);
+				this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e, isAggiornamento);
 				return esito(Esito.SCARTATA_DEFINITIVAMENTE, item);
 			}
 		} else if (e instanceof HttpServerErrorException httpServerError) {
 			this.logErrorResponse(httpServerError);
 		} else if (e instanceof ResourceAccessException) {
-			logger.error(MessageFormat.format(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage()), e);
+			logger.error(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage(), e);
 		}
 
 		logger.error("Aggiornamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con errore.", item.getCodApplicazione(), item.getCodDocumento());
-		this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e, isAggiornamento);
+		this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e, isAggiornamento);
 		return esito(Esito.RINVIATA, item);
 	}
 
@@ -565,7 +566,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		logger.info("Lettura Posizione debitoria [IdA2A:{}, CodDocumento:{}] dal GPD...", item.getCodApplicazione(), item.getCodDocumento());
 		ResponseEntity<PaymentPositionModelResponseV3> responseEntity = null;
 		RestClientException ex = null;
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 		String xRequestId = Utils.creaXRequestId();
 
 		try {
@@ -579,19 +580,19 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 				PaymentPositionModelResponseV3 body = responseEntity.getBody();
 				logger.info("Posizione debitoria [IdA2A:{}, CodDocumento:{}] stato [{}].",
 						item.getCodApplicazione(), item.getCodDocumento(), body != null ? body.getStatus() : null);
-				this.gdeService.salvaGetPositionOk(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity);
+				this.gdeService.salvaGetPositionOk(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity);
 				return body;
 			}
 		} catch (HttpClientErrorException | HttpServerErrorException e) {
 			this.logErrorResponse(e);
 			ex = e;
 		} catch (ResourceAccessException e) {
-			logger.error(MessageFormat.format(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage()), e);
+			logger.error(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage(), e);
 			ex = e;
 		}
 
 		logger.info("Lettura Posizione debitoria [IdA2A:{}, CodDocumento:{}] dal GPD completato con errore.", item.getCodApplicazione(), item.getCodDocumento());
-		this.gdeService.salvaGetPositionKo(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, ex);
+		this.gdeService.salvaGetPositionKo(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, ex);
 		return null;
 	}
 
@@ -599,7 +600,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		logger.info("Publish Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD...", item.getCodApplicazione(), item.getCodDocumento());
 		ResponseEntity<PaymentPositionModelV3> responseEntity = null;
 		RestClientException ex = null;
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 		String xRequestId = Utils.creaXRequestId();
 
 		try {
@@ -610,19 +611,19 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 					item.getCodApplicazione(), item.getCodDocumento(), responseEntity.getStatusCode().value());
 
 			if (responseEntity.getStatusCode().is2xxSuccessful()) {
-				this.gdeService.salvaPublishPositionOk(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity);
+				this.gdeService.salvaPublishPositionOk(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity);
 				return esito(Esito.INVIATA, item);
 			}
 		} catch (HttpClientErrorException | HttpServerErrorException e) {
 			this.logErrorResponse(e);
 			ex = e;
 		} catch (ResourceAccessException e) {
-			logger.error(MessageFormat.format(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage()), e);
+			logger.error(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage(), e);
 			ex = e;
 		}
 
 		logger.info("Publish Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con errore.", item.getCodApplicazione(), item.getCodDocumento());
-		this.gdeService.salvaPublishPositionKo(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, ex);
+		this.gdeService.salvaPublishPositionKo(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, ex);
 		return esito(Esito.RINVIATA, item);
 	}
 

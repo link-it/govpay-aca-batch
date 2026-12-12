@@ -1,6 +1,6 @@
 2026-12-12  Giuliano Pintori <pintori@link.it>
 
-	* [Qualita'] Segnalazioni di SonarCloud sul ramo 3.10.x:
+	* [Qualita'] Segnalazioni di SonarCloud, riportate da 3.10.x (PR #88):
 	- PendenzaWriter.write: @Transactional(rollbackFor = Exception.class).
 	  Il metodo dichiara Exception, e senza rollbackFor la transazione non
 	  veniva annullata sulle eccezioni controllate.
@@ -19,6 +19,20 @@
 	- ClusterIdConfigTest diviso in ClusterIdPredefinitoTest e
 	  ClusterIdConfiguratoTest: la classe esterna con soli test @Nested era
 	  segnalata come classe senza test (java:S2187, BLOCKER).
+
+	* [Qualita'] Segnalazioni di SonarCloud proprie del modello v3:
+	- PosizioneDebitoriaGpdWriter.write: @Transactional(rollbackFor =
+	  Exception.class), come PendenzaWriter.
+	- Utils.calcolaDueDateRata: la scadenza, sempre valorizzata in quel
+	  punto, e' estesa a fine giornata senza passare da estendiDueDate, che
+	  accetta anche null (javabugs:S2259, BLOCKER, falso positivo).
+	- "Adesso" nel fuso Costanti.FUSO_ORARIO anche nel processor e nel reader
+	  delle posizioni debitorie e in Utils.isFutura.
+	- SendPosizioneDebitoriaToGpdProcessor: log "GPD non raggiungibile" con
+	  parametri al posto di MessageFormat, costante per il messaggio di errore
+	  sui metadata, logger final.
+	- PosizioneDebitoriaGpdMapper.mapPaymentOption: un solo continue nel ciclo
+	  sulle opzioni.
 
 2026-12-09  Giuliano Pintori <pintori@link.it>
 

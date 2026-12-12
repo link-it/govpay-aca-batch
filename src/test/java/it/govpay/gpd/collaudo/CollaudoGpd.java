@@ -82,7 +82,7 @@ public class CollaudoGpd {
 		List<Caso> selezionati = catalogo.stream()
 				.filter(c -> (casiRichiesti.isEmpty() && gruppiRichiesti.isEmpty() && !CasiTempo.GRUPPO.equals(c.gruppo()) && !CasiValidazione.GRUPPO_ORFANI.equals(c.gruppo()))
 						|| casiRichiesti.contains(c.id()) || gruppiRichiesti.contains(c.gruppo()))
-				.collect(Collectors.toList());
+				.toList();
 		Set<String> noti = catalogo.stream().flatMap(c -> java.util.stream.Stream.of(c.id(), c.gruppo())).collect(Collectors.toSet());
 		for (String richiesto : concat(casiRichiesti, gruppiRichiesti)) {
 			if (!noti.contains(richiesto)) {

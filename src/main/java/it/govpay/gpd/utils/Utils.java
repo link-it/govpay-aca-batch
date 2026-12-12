@@ -120,6 +120,10 @@ public class Utils {
             return null;
         }
 		
+		return fineGiornata(localDateTime);
+	}
+
+	private static LocalDateTime fineGiornata(LocalDateTime localDateTime) {
 		return localDateTime.withHour(23).withMinute(59).withSecond(59).withNano(999999999);
 	}
 
@@ -146,7 +150,7 @@ public class Utils {
 	}
 
 	public static boolean isValidDueDate(PendenzaGpdEntity rata, OpzionePagamentoGpdEntity opzione) {
-		return !calcolaDueDateRata(rata, opzione).isBefore(LocalDateTime.now());
+		return !calcolaDueDateRata(rata, opzione).isBefore(LocalDateTime.now(Costanti.FUSO_ORARIO));
 	}
 
 	/**
@@ -165,7 +169,8 @@ public class Utils {
 		} else {
 			return LocalDateTime.parse("2999-12-31T23:59:59.999"); //31.12.2999
 		}
-		return estendiDueDate(toReturn);
+		// toReturn non e' null: fineGiornata invece di estendiDueDate, che accetta anche null
+		return fineGiornata(toReturn);
 	}
 
 	/** Tronca il testo a {@code max} caratteri; {@code null} diventa stringa vuota. */
@@ -178,7 +183,7 @@ public class Utils {
 
 	/** {@code true} se la data e' successiva all'istante corrente. */
 	public static boolean isFutura(LocalDateTime data) {
-		return data != null && data.isAfter(LocalDateTime.now());
+		return data != null && data.isAfter(LocalDateTime.now(Costanti.FUSO_ORARIO));
 	}
 
 	/**

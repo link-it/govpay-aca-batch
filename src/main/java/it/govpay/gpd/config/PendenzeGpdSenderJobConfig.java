@@ -191,11 +191,9 @@ public class PendenzeGpdSenderJobConfig {
 		reader.setPreparedStatementSetter(new PreparedStatementSetter() {
 			@Override
 			public void setValues(PreparedStatement ps) throws SQLException {
-				Calendar cal = Calendar.getInstance();
-				cal.add(Calendar.DAY_OF_MONTH, -numeroGiorniPosizioni);
-				Date dateLimit = new Date(cal.getTimeInMillis());
-				logger.debug("Verranno ricercate le posizioni debitorie a partire dal: {}", sdf.format(dateLimit));
-				ps.setDate(1, dateLimit);
+				LocalDate dataLimite = LocalDate.now(Costanti.FUSO_ORARIO).minusDays(numeroGiorniPosizioni);
+				logger.debug("Verranno ricercate le posizioni debitorie a partire dal: {}", dataLimite);
+				ps.setDate(1, Date.valueOf(dataLimite));
 				// posizioni non ancora pubblicate escluse fino alla data di pubblicazione
 				ps.setTimestamp(2, new Timestamp(System.currentTimeMillis()));
 			}

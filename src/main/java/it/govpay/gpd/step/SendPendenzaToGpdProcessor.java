@@ -325,7 +325,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 			logger.info(logMsg, item.getCodApplicazione(), item.getCodVersamentoEnte(), statusCode.value());
 			// in questo caso sto provando ad aggiornare una posizione che non esiste
 			// non devo piu' spedire il messaggio faccio in modo che venga escluso dal prossimo run del batch
-			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null);
+			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null);
 			return item;
 		}
 
@@ -333,7 +333,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 			logger.info(logMsg, item.getCodApplicazione(), item.getCodVersamentoEnte(), statusCode.value());
 			// in questo caso sto provando ad aggiornare una posizione gia' chiusa (pagata o meno)
 			// non devo piu' spedire il messaggio faccio in modo che venga escluso dal prossimo run del batch
-			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null);
+			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null);
 			return item;
 		}
 
@@ -351,7 +351,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 				logger.info(logMsg, item.getCodApplicazione(), item.getCodVersamentoEnte(), httpClientError.getStatusCode().value());
 				// in questo caso sto provando ad aggiornare una posizione gia' chiusa (pagata o meno)
 				// non devo piu' spedire il messaggio faccio in modo che venga escluso dal prossimo run del batch
-				this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+				this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 				return item;
 			}
 
@@ -359,7 +359,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 				logger.info(logMsg, item.getCodApplicazione(), item.getCodVersamentoEnte(), httpClientError.getStatusCode().value());
 				// in questo caso sto provando ad aggiornare una posizione che non esiste
 				// non devo piu' spedire il messaggio faccio in modo che venga escluso dal prossimo run del batch
-				this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+				this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 				return item;
 			}
 		} else if (e instanceof HttpServerErrorException httpServerError) {
