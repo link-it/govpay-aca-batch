@@ -26,6 +26,7 @@ import tools.jackson.databind.ObjectMapper;
 import it.govpay.gpd.client.beans.PaymentPositionModel;
 import it.govpay.gpd.client.beans.PaymentPositionModelBaseResponse;
 import it.govpay.gpd.client.beans.PaymentPositionModelBaseResponse.StatusEnum;
+import it.govpay.gpd.costanti.Costanti;
 import it.govpay.gpd.entity.VersamentoGpdEntity;
 import it.govpay.gpd.entity.VersamentoGpdEntity.StatoVersamento;
 import it.govpay.gpd.gde.service.GdeService;
@@ -51,7 +52,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 	public static final String PROP_REINVIO_403_DEPRECATA = "it.govpay.gpd.batch.policy.reinvio.403.enabled";
 	public static final String PLACEHOLDER_SCARTA_403 = "${" + PROP_SCARTA_403 + ":${" + PROP_REINVIO_403_DEPRECATA + ":false}}";
 
-	private Logger logger = LoggerFactory.getLogger(SendPendenzaToGpdProcessor.class);
+	private static final Logger logger = LoggerFactory.getLogger(SendPendenzaToGpdProcessor.class);
 
 	PaymentPositionModelRequestMapperImpl paymentPositionModelRequestMapperImpl;
 
@@ -109,14 +110,14 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 
 	public VersamentoGpdEntity createPosition(VersamentoGpdEntity item) {
 		logger.info("Caricamento Pendenza [IdA2A:{}, ID:{}] sul GPD...", item.getCodApplicazione(), item.getCodVersamentoEnte());
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 		String xRequestId = Utils.creaXRequestId();
 
 		if(!Utils.isValidIuv(item)) {
 			logger.warn("IUV non presente per la Pendenza [IdA2A:{}, ID:{}], caricamento non verra' effettuato.", item.getCodApplicazione(), item.getCodVersamentoEnte());
 			HttpClientErrorException e = new HttpClientErrorException(HttpStatusCode.valueOf(400), "IUV non presente", new byte[0], Charset.defaultCharset());
 
-			this.gdeService.salvaCreatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e);
+			this.gdeService.salvaCreatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e);
 			return item;
 		}
 
@@ -125,7 +126,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 			logger.warn("Due date decorsa per la Pendenza [IdA2A:{}, ID:{}], caricamento non verra' effettuato.", item.getCodApplicazione(), item.getCodVersamentoEnte());
 			HttpClientErrorException e = new HttpClientErrorException(HttpStatusCode.valueOf(400), "Due date decorsa", new byte[0], Charset.defaultCharset());
 
-			this.gdeService.salvaCreatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e);
+			this.gdeService.salvaCreatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e);
 			return item;
 		}
 
@@ -135,7 +136,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 		} catch (IOException e) {
 			logger.warn("Errore nella deserializzazione dei metadata della Pendenza [IdA2A:{}, ID:{}], caricamento non verra' effettuato.", item.getCodApplicazione(), item.getCodVersamentoEnte());
 			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), "Errore nella deserializzazione dei metadata", new byte[0], Charset.defaultCharset());
-			this.gdeService.salvaCreatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e1);
+			this.gdeService.salvaCreatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e1);
 			return item;
 		}
 
@@ -157,7 +158,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 			HttpStatusCode statusCode, String xRequestId, OffsetDateTime dataStart, ResponseEntity<PaymentPositionModel> responseEntity) {
 		PaymentPositionModelBaseResponse positionModelBaseResponse = null;
 		if (statusCode.value() == 201) {
-			this.gdeService.salvaCreatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity);
+			this.gdeService.salvaCreatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity);
 
 			// controllo che sia stata pubblicata
 			positionModelBaseResponse = this.getPosition(item);
@@ -186,7 +187,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 
 			if (positionModelBaseResponse != null) {
 				// salva evento di creazione KO
-				this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null);
+				this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null);
 
 				// pubblica la pendenza se e' in stato DRAFT
 				if (positionModelBaseResponse.getStatus() == StatusEnum.DRAFT) {
@@ -198,7 +199,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 			}
 		}
 
-		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null);
+		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null);
 		return null;
 	}
 
@@ -219,7 +220,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 
 				if (positionModelBaseResponse != null) {
 					// salva evento di creazione KO
-					this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+					this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 
 					// pubblica la pendenza se e' in stato DRAFT
 					if (positionModelBaseResponse.getStatus() == StatusEnum.DRAFT) {
@@ -238,7 +239,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 		}
 
 		logger.info("Caricamento Pendenza [IdA2A:{}, ID:{}] sul GPD completato con errore.", item.getCodApplicazione(), item.getCodVersamentoEnte());
-		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 		return null;
 	}
 
@@ -248,7 +249,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 		logger.info("Caricamento Pendenza [IdA2A:{}, ID:{}] sul GPD completato con errore 403 Forbidden, EC non abilitato all'invio delle pendenze sul GPD.", item.getCodApplicazione(), item.getCodVersamentoEnte());
 
 		// salva evento di creazione KO
-		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+		this.gdeService.salvaCreatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 
 		// item: pendenza segnata come comunicata, non piu' ritentata; null: ripresa all'esecuzione successiva
 		return Boolean.TRUE.equals(this.scartaErrore403) ? item : null;
@@ -265,14 +266,14 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 	}
 
 	public VersamentoGpdEntity updatePositionEngine(VersamentoGpdEntity item, String logMsgOk, String logMsgKo, boolean toPublish) {
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 		String xRequestId = Utils.creaXRequestId();
 
 		if(!Utils.isValidIuv(item)) {
 			logger.warn("IUV non presente per la Pendenza [IdA2A:{}, ID:{}], aggiornamento non verra' effettuato.", item.getCodApplicazione(), item.getCodVersamentoEnte());
 			HttpClientErrorException e = new HttpClientErrorException(HttpStatusCode.valueOf(400), "IUV non presente", new byte[0], Charset.defaultCharset());
 
-			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e);
+			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e);
 			return item;
 		}
 
@@ -281,7 +282,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 			logger.warn("Due date decorsa per la Pendenza [IdA2A:{}, ID:{}], aggiornamento non verra' effettuato.", item.getCodApplicazione(), item.getCodVersamentoEnte());
 			HttpClientErrorException e = new HttpClientErrorException(HttpStatusCode.valueOf(400), "Due date decorsa", new byte[0], Charset.defaultCharset());
 
-			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e);
+			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e);
 			return item;
 		}
 
@@ -291,7 +292,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 		} catch (IOException e) {
 			logger.warn("Errore nella deserializzazione dei metadata della Pendenza [IdA2A:{}, ID:{}], aggiornamento non verra' effettuato.", item.getCodApplicazione(), item.getCodVersamentoEnte());
 			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), "Errore nella deserializzazione dei metadata", new byte[0], Charset.defaultCharset());
-			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(), item, null, e1);
+			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e1);
 			return item;
 		}
 
@@ -311,7 +312,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 			HttpStatusCode statusCode, String xRequestId,
 			OffsetDateTime dataStart, ResponseEntity<PaymentPositionModel> responseEntity) {
 		if (statusCode.value() == 200) {
-			this.gdeService.salvaUpdatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity);
+			this.gdeService.salvaUpdatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity);
 
 			logger.info(logMsg, item.getCodApplicazione(), item.getCodVersamentoEnte(), responseEntity.getStatusCode().value());
 			return item;
@@ -331,7 +332,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 			return item;
 		}
 
-		this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, null);
+		this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null);
 		return null;
 	}
 
@@ -362,7 +363,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 		}
 
 		logger.error(logMsg, item.getCodApplicazione(), item.getCodVersamentoEnte());
-		this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, e);
+		this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e);
 		return null;
 	}
 
@@ -370,7 +371,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 		logger.info("Lettura Pendenza [IdA2A:{}, ID:{}] dal GPD...", item.getCodApplicazione(), item.getCodVersamentoEnte());
 		ResponseEntity<PaymentPositionModelBaseResponse> responseEntity = null;
 		RestClientException ex = null;
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 
 		String xRequestId = Utils.creaXRequestId();
 
@@ -384,7 +385,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 				StatusEnum status = paymentPositionModelBaseResponse != null ? paymentPositionModelBaseResponse.getStatus() : null;
 				logger.info("Pendenza [IdA2A:{}, ID:{}] stato [{}].", item.getCodApplicazione(), item.getCodVersamentoEnte(), status);
 				// salvataggio evento invio ok
-				this.gdeService.salvaGetPositionOk(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity);
+				this.gdeService.salvaGetPositionOk(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity);
 				return paymentPositionModelBaseResponse;
 			}
 		} catch (HttpClientErrorException | HttpServerErrorException e) {
@@ -404,7 +405,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 		}
 
 		logger.info("Lettura Pendenza [IdA2A:{}, ID:{}] dal GPD completato con errore.", item.getCodApplicazione(), item.getCodVersamentoEnte());
-		this.gdeService.salvaGetPositionKo(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, ex);
+		this.gdeService.salvaGetPositionKo(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, ex);
 		return null;
 	}
 
@@ -412,7 +413,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 		logger.info("Publish Pendenza [IdA2A:{}, ID:{}] sul GPD...", item.getCodApplicazione(), item.getCodVersamentoEnte());
 		ResponseEntity<PaymentPositionModel> responseEntity = null;
 		RestClientException ex = null;
-		OffsetDateTime dataStart = OffsetDateTime.now();
+		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 
 		// operazione con POST senza body
 		String xRequestId = Utils.creaXRequestId();
@@ -424,7 +425,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 
 			if(responseEntity.getStatusCode().is2xxSuccessful()) {
 				// salvataggio evento invio ok
-				this.gdeService.salvaPublishPositionOk(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity);
+				this.gdeService.salvaPublishPositionOk(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity);
 				return item;
 			}
 		} catch (HttpClientErrorException | HttpServerErrorException e) {
@@ -437,7 +438,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 
 		// non aggiorno gli elementi non inviati con successo.
 		logger.info("Publish Pendenza [IdA2A:{}, ID:{}] sul GPD completato con errore.", item.getCodApplicazione(), item.getCodVersamentoEnte());
-		this.gdeService.salvaPublishPositionKo(xRequestId, dataStart, OffsetDateTime.now(), item, responseEntity, ex);
+		this.gdeService.salvaPublishPositionKo(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, ex);
 		return null;
 	}
 

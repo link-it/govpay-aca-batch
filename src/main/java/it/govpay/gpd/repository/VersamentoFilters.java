@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.data.jpa.domain.Specification;
 
+import it.govpay.gpd.costanti.Costanti;
 import it.govpay.gpd.entity.VersamentoGpdEntity;
 import it.govpay.gpd.entity.VersamentoGpdEntity.StatoVersamento;
 import it.govpay.gpd.entity.VersamentoGpdEntity_;
@@ -55,12 +56,12 @@ public class VersamentoFilters {
 		
     	// filtro sulla data esecuzione
     	if(numeroGiorni != null) {
-    		OffsetDateTime sogliaTemporale = OffsetDateTime.now().minusDays(numeroGiorni);
+    		OffsetDateTime sogliaTemporale = OffsetDateTime.now(Costanti.FUSO_ORARIO).minusDays(numeroGiorni);
 			spec = spec.and(VersamentoFilters.byDataUltimaModificaAcaDa(sogliaTemporale));
     	}
     	
     	// pendenze non ancora pubblicate: data ultima modifica Aca posticipata alla data di pubblicazione (Issue #65)
-    	spec = spec.and(VersamentoFilters.byDataUltimaModificaAcaFinoA(OffsetDateTime.now()));
+    	spec = spec.and(VersamentoFilters.byDataUltimaModificaAcaFinoA(OffsetDateTime.now(Costanti.FUSO_ORARIO)));
     	
     	// data ultima modifica Aca > data ultima spedizione
     	Specification<VersamentoGpdEntity> spec2 = VersamentoFilters.byDataUltimaModificaAcaGreaterThanDataUltimaComunicazioneAca();

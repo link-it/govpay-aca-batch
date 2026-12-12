@@ -49,8 +49,7 @@ public class LoggingBeanPropertyRowMapper<T> extends BeanPropertyRowMapper<T> {
 			}
 			return result;
 		} catch (SQLException e) {
-			LoggerFactory.getLogger(getClass()).error("Errore nel mapping della row {}: {}", rowNum, e.getMessage(), e);
-			throw e;
+			throw new SQLException("Errore nel mapping della riga " + rowNum + ": " + e.getMessage(), e.getSQLState(), e.getErrorCode(), e);
 		}
 	}
 }
