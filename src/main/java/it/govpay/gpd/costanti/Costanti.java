@@ -1,5 +1,7 @@
 package it.govpay.gpd.costanti;
 
+import java.time.ZoneId;
+
 import org.springframework.http.MediaType;
 
 public class Costanti {
@@ -23,6 +25,9 @@ public class Costanti {
 	public static final String MSG_SENDER_TASK_EXECUTOR_NAME = "spring_batch_msgsender";
 
 	public static final String DEFAULT_TIME_ZONE = "Europe/Rome";
+
+	// Fuso delle date di GovPay, lo stesso della lettura JDBC (#74): usato per "adesso".
+	public static final ZoneId FUSO_ORARIO = ZoneId.of(DEFAULT_TIME_ZONE);
 
 	// Paths
 	public static final String EVENTI = "/eventi";

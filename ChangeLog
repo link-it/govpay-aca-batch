@@ -1,3 +1,25 @@
+2026-12-12  Giuliano Pintori <pintori@link.it>
+
+	* [Qualita'] Segnalazioni di SonarCloud sul ramo 3.10.x:
+	- PendenzaWriter.write: @Transactional(rollbackFor = Exception.class).
+	  Il metodo dichiara Exception, e senza rollbackFor la transazione non
+	  veniva annullata sulle eccezioni controllate.
+	- "Adesso" calcolato nel fuso delle date di GovPay (Europe/Rome, nuova
+	  costante Costanti.FUSO_ORARIO, come la lettura JDBC di #74): data di
+	  scadenza delle pendenze, soglia temporale della ricerca, istanti degli
+	  eventi del GDE. Nell'immagine Docker, che ha TZ=Europe/Rome, il
+	  risultato non cambia.
+	- Soglia della query del reader con java.time (LocalDate) al posto di
+	  Calendar e SimpleDateFormat.
+	- Durata del job nel log calcolata su date con fuso.
+	- Errore di mapping di una riga rilanciato con il contesto invece di
+	  essere registrato e rilanciato: lo registra gia' il listener di lettura.
+	- Logger e campi mai riassegnati resi final; tolto transient dai
+	  serializzatori delle date, che in Jackson 3 non sono Serializable.
+	- ClusterIdConfigTest diviso in ClusterIdPredefinitoTest e
+	  ClusterIdConfiguratoTest: la classe esterna con soli test @Nested era
+	  segnalata come classe senza test (java:S2187, BLOCKER).
+
 2026-12-09  Giuliano Pintori <pintori@link.it>
 
 	* [Build] Correzione: le release usano il token automatico del workflow

@@ -14,6 +14,7 @@ import java.util.UUID;
 
 import org.apache.commons.lang3.StringUtils;
 
+import it.govpay.gpd.costanti.Costanti;
 import it.govpay.gpd.entity.OpzionePagamentoGpdEntity;
 import it.govpay.gpd.entity.PendenzaGpdEntity;
 import it.govpay.gpd.entity.PosizioneDebitoriaGpdEntity;
@@ -80,7 +81,7 @@ public class Utils {
 	public static boolean isValidDueDate(VersamentoGpdEntity versamento) {
 		LocalDateTime validityDate = calcolaDueDate(versamento, false, false);
 		
-		return !validityDate.isBefore(LocalDateTime.now());
+		return !validityDate.isBefore(LocalDateTime.now(Costanti.FUSO_ORARIO));
 	}
 	
 	public static LocalDateTime calcolaDueDate(VersamentoGpdEntity versamento, boolean allowNull) {

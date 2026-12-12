@@ -1,6 +1,8 @@
 package it.govpay.gpd.step;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 import org.slf4j.Logger;
@@ -14,7 +16,7 @@ public class JobCompletionNotificationListener implements JobExecutionListener {
 
 	private static final Logger logger = LoggerFactory.getLogger(JobCompletionNotificationListener.class);
 
-	private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
+	private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
 
 
 	@Override
@@ -33,7 +35,9 @@ public class JobCompletionNotificationListener implements JobExecutionListener {
 		String formatEndTime = endTime != null ? endTime.format(formatter) : "--";
 		String durata = "--";
 		if (startTime != null && endTime != null) {
-			durata = String.valueOf(java.time.Duration.between(startTime, endTime).toSeconds());
+			// Spring Batch registra inizio e fine nell'ora locale della JVM
+			ZoneId fusoJvm = ZoneId.systemDefault();
+			durata = String.valueOf(Duration.between(startTime.atZone(fusoJvm), endTime.atZone(fusoJvm)).toSeconds());
 		}
 		logger.info("Completata esecuzione del Job [{}] alle ore [{}] Status: [{}], durata esecuzione [{}s]", jobName, formatEndTime, jobExecution.getStatus(), durata);
 	}

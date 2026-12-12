@@ -22,18 +22,19 @@ import it.govpay.gpd.utils.Utils;
 @Component
 public class PendenzaWriter implements ItemWriter<VersamentoGpdEntity>{
 
-	private Logger logger = LoggerFactory.getLogger(PendenzaWriter.class);
+	private static final Logger logger = LoggerFactory.getLogger(PendenzaWriter.class);
 
 	@Value("${it.govpay.gpd.time-zone}")
 	String timeZone;
 
-	private VersamentoRepository versamentoRepository;
+	private final VersamentoRepository versamentoRepository;
 	
 	public PendenzaWriter(VersamentoRepository versamentoRepository) {
 		this.versamentoRepository = versamentoRepository;
 	}
 
-	@Transactional
+	// rollbackFor: write dichiara Exception, e di default @Transactional non annulla sulle eccezioni controllate
+	@Transactional(rollbackFor = Exception.class)
 	@Override
 	public void write(Chunk<? extends VersamentoGpdEntity> chunk) throws Exception {
 		OffsetDateTime dataEsecuzioneJob = null;

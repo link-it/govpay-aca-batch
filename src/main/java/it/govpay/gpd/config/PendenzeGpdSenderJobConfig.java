@@ -4,8 +4,7 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
+import java.time.LocalDate;
 import java.util.concurrent.Future;
 
 import javax.sql.DataSource;
@@ -51,9 +50,7 @@ import it.govpay.gpd.step.SendPosizioneDebitoriaToGpdProcessor;
 @Configuration
 public class PendenzeGpdSenderJobConfig {
 	
-	private SimpleDateFormat sdf = new SimpleDateFormat(Costanti.PATTERN_DATA_JSON_YYYY_MM_DD_T_HH_MM_SS_SSS);
-
-	private Logger logger = LoggerFactory.getLogger(PendenzeGpdSenderJobConfig.class);
+	private static final Logger logger = LoggerFactory.getLogger(PendenzeGpdSenderJobConfig.class);
 
 	@Value("${it.govpay.gpd.batch.jobs.gpdSenderJob.steps.spedizionePendenzaStep.chunk-size:10}")
 	private Integer spedizionePendenzaStepChunkSize;
@@ -112,8 +109,7 @@ public class PendenzeGpdSenderJobConfig {
 	}
 
 	protected AsyncItemWriter<VersamentoGpdEntity> asyncMessageWriter(PendenzaWriter pendenzaItemWriter){
-		AsyncItemWriter<VersamentoGpdEntity> asyncItemWriter = new AsyncItemWriter<>(pendenzaItemWriter);
-		return asyncItemWriter;
+		return new AsyncItemWriter<>(pendenzaItemWriter);
 	}
 
 	protected AsyncItemProcessor<PosizioneDebitoriaGpdEntity, PosizioneDebitoriaGpdEntity> asyncProcessor(SendPosizioneDebitoriaToGpdProcessor itemProcessor) {
@@ -145,11 +141,9 @@ public class PendenzeGpdSenderJobConfig {
 		reader.setPreparedStatementSetter(new PreparedStatementSetter() {
 			@Override
 			public void setValues(PreparedStatement ps) throws SQLException {
-				Calendar cal = Calendar.getInstance();
-				cal.add(Calendar.DAY_OF_MONTH, -numeroGiorni);
-				Date dateLimit = new Date(cal.getTimeInMillis());
-				logger.debug("Verranno ricercate le pendenze a partire dal: {}", sdf.format(dateLimit));
-				ps.setDate(1, dateLimit);
+				LocalDate dataLimite = LocalDate.now(Costanti.FUSO_ORARIO).minusDays(numeroGiorni);
+				logger.debug("Verranno ricercate le pendenze a partire dal: {}", dataLimite);
+				ps.setDate(1, Date.valueOf(dataLimite));
 				// pendenze non ancora pubblicate escluse fino alla data di pubblicazione (Issue #65)
 				ps.setTimestamp(2, new Timestamp(System.currentTimeMillis()));
 			}

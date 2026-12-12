@@ -43,7 +43,7 @@ import it.govpay.gpd.utils.Utils;
 @Service
 public class GdeService extends AbstractGdeService {
 
-	private Logger logger = LoggerFactory.getLogger(GdeService.class);
+	private static final Logger logger = LoggerFactory.getLogger(GdeService.class);
 
 	private final GpdApiService gpdApiService;
 
