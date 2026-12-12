@@ -156,11 +156,10 @@ public abstract class PosizioneDebitoriaGpdMapper {
 			if (soloDisponibiliEValide && opzioneEsclusaPerScadenza(rate, opzione, posizioneDebitoriaGpdEntity)) {
 				continue;
 			}
-			rate = rate.stream().filter(rata -> Utils.isValidDueDate(rata, opzione)).toList();
-			if (rate.isEmpty()) {
-				continue;
+			List<PendenzaGpdEntity> rateValide = rate.stream().filter(rata -> Utils.isValidDueDate(rata, opzione)).toList();
+			if (!rateValide.isEmpty()) {
+				list.add(opzionePagamentoGpdToPaymentOptionModelV3(opzione, posizioneDebitoriaGpdEntity, rateValide));
 			}
-			list.add(opzionePagamentoGpdToPaymentOptionModelV3(opzione, posizioneDebitoriaGpdEntity, rate));
 		}
 		return list;
 	}

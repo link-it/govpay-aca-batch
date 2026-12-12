@@ -21,7 +21,7 @@ import it.govpay.gpd.client.config.RestTemplateConfig;
 @Service
 public class GpdApiService {
 
-	private Logger logger = LoggerFactory.getLogger(GpdApiService.class);
+	private static final Logger logger = LoggerFactory.getLogger(GpdApiService.class);
 
 	private final IntermediarioRepository intermediarioRepository;
 	private final ConnettoreService connettoreService;

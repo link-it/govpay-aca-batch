@@ -16,9 +16,7 @@ import it.govpay.gpd.costanti.Costanti;
 
 public class OffsetDateTimeDeserializer extends StdScalarDeserializer<OffsetDateTime> {
 
-	private static final long serialVersionUID = 1L;
-
-	private transient DateTimeFormatter formatter;
+	private final DateTimeFormatter formatter;
 
 	public OffsetDateTimeDeserializer() {
 		this(Costanti.PATTERN_TIMESTAMP_3_YYYY_MM_DD_T_HH_MM_SS_SSSXXX);

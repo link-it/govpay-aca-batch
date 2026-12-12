@@ -24,7 +24,7 @@ import it.govpay.gpd.repository.VersamentoRepository;
 @Component
 public class PosizioneDebitoriaGpdWriter implements ItemWriter<PosizioneDebitoriaGpdEntity> {
 
-	private Logger logger = LoggerFactory.getLogger(PosizioneDebitoriaGpdWriter.class);
+	private static final Logger logger = LoggerFactory.getLogger(PosizioneDebitoriaGpdWriter.class);
 
 	private final DocumentoRepository documentoRepository;
 	private final PendenzaGpdRepository pendenzaGpdRepository;
@@ -37,7 +37,8 @@ public class PosizioneDebitoriaGpdWriter implements ItemWriter<PosizioneDebitori
 		this.versamentoRepository = versamentoRepository;
 	}
 
-	@Transactional
+	// rollbackFor: write dichiara Exception, e di default @Transactional non annulla sulle eccezioni controllate
+	@Transactional(rollbackFor = Exception.class)
 	@Override
 	public void write(Chunk<? extends PosizioneDebitoriaGpdEntity> chunk) throws Exception {
 		logger.info("Verra' effettuato il salvataggio di [{}] posizioni debitorie presenti nel chunk", chunk.size());
