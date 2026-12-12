@@ -1,5 +1,8 @@
 2026-12-12  Giuliano Pintori <pintori@link.it>
 
+	* [Release] Avanzata la versione del progetto da 2.0.2-SNAPSHOT a 2.0.2
+	(pom.xml, ChangeLog, RELEASE_NOTES.md).
+
 	* [Qualita'] Segnalazioni di SonarCloud sul ramo 3.10.x:
 	- PendenzaWriter.write: @Transactional(rollbackFor = Exception.class).
 	  Il metodo dichiara Exception, e senza rollbackFor la transazione non
