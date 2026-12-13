@@ -74,14 +74,16 @@ jobs:
     - name: Read OWASP plugin version from pom.xml
       id: owasp
       run: |
-        VERSION="$(mvn -q -DforceStdout help:evaluate -Dexpression=owasp.plugin.version)"
+        mvn -B help:evaluate -Dexpression=owasp.plugin.version -Doutput=target/owasp-plugin-version.txt
+        VERSION="$(cat target/owasp-plugin-version.txt)"
         echo "version=$VERSION" >> "$GITHUB_OUTPUT"
         echo "OWASP Dependency-Check version: $VERSION"
 
     - name: Read project version from pom.xml
       id: version
       run: |
-        VERSION="$(mvn -q -DforceStdout help:evaluate -Dexpression=project.version)"
+        mvn -B help:evaluate -Dexpression=project.version -Doutput=target/project-version.txt
+        VERSION="$(cat target/project-version.txt)"
         echo "version=$VERSION" >> "$GITHUB_OUTPUT"
         echo "Project version: $VERSION"
 
