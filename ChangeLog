@@ -1,5 +1,9 @@
 2026-12-13  Giuliano Pintori <pintori@link.it>
 
+	* [Build] Job build: anche le versioni del plugin OWASP e del progetto si
+	leggono con help:evaluate -Doutput invece che con -q -DforceStdout, come
+	nella verifica del tag, cosi' un errore di Maven compare nel log.
+
 	* [Build] Verifica del tag nel job release: la versione del pom si legge
 	con help:evaluate -Doutput invece che con -q -DforceStdout, cosi' un
 	errore di Maven compare nel log. Prima il passo poteva fallire dopo
