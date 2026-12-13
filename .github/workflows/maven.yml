@@ -431,7 +431,10 @@ jobs:
     - name: Verify tag matches a non-SNAPSHOT pom version
       run: |
         set -euo pipefail
-        VERSION="$(mvn -q -DforceStdout help:evaluate -Dexpression=project.version)"
+        # Versione letta da file (-Doutput) e non da stdout con -q: cosi' un errore di Maven
+        # compare nel log invece di far fallire il passo senza messaggi.
+        mvn -B help:evaluate -Dexpression=project.version -Doutput=target/project-version.txt
+        VERSION="$(cat target/project-version.txt)"
         TAG="${{ github.ref_name }}"
         echo "pom version: $VERSION"
         echo "tag        : $TAG"
