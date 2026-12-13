@@ -1,3 +1,10 @@
+2026-12-13  Giuliano Pintori <pintori@link.it>
+
+	* [Build] Verifica del tag nel job release: la versione del pom si legge
+	con help:evaluate -Doutput invece che con -q -DforceStdout, cosi' un
+	errore di Maven compare nel log. Prima il passo poteva fallire dopo
+	minuti senza alcun messaggio.
+
 2026-12-12  Giuliano Pintori <pintori@link.it>
 
 	* [Release] Avanzata la versione del progetto da 2.0.2-SNAPSHOT a 2.0.2
