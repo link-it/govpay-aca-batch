@@ -1,5 +1,12 @@
 2026-12-14  Giuliano Pintori <pintori@link.it>
 
+	* [Test] Corrette le segnalazioni SpotBugs dei test:
+	- costanti boolean convertite inutilmente in Boolean: Boolean.TRUE e
+	Boolean.FALSE in ReflectionTestUtils.setField e assertEquals,
+	assertTrue/assertFalse in SendPendenzaToGpdProcessorPolicy403Test;
+	- tolto il "throws Throwable" mai lanciato dai metodi answer delle
+	classi anonime Answer (122 metodi).
+
 	* [Qualita'] Escluso dall'analisi Sonar lo script della pipeline
 	.github/workflows/scripts/analyze_licenses.py (sonar.exclusions nel
 	pom.xml): e' codice di supporto della CI, non del batch, e generava 20

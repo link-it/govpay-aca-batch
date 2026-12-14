@@ -114,7 +114,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 		.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 				)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 					@Override
-					public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+					public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 					}
 				});
@@ -135,7 +135,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 						}
 					});
@@ -144,7 +144,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});
@@ -176,7 +176,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
 						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
 							return GpdUtils.creaResponseKo(invocation, HttpStatus.SERVICE_UNAVAILABLE);
 						}
 					});
@@ -213,7 +213,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 						}
 					});
@@ -222,7 +222,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});
@@ -231,7 +231,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
 						}
 					});
@@ -263,11 +263,11 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
 							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
 							assertNotNull(paymentOption);
-							assertEquals(true, paymentOption.get(0).isIsPartialPayment());
+							assertEquals(Boolean.TRUE, paymentOption.get(0).isIsPartialPayment());
 							
 							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 						}
@@ -277,7 +277,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});
@@ -309,7 +309,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
 							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
 							assertNotNull(paymentOption);
@@ -336,7 +336,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});
@@ -368,7 +368,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
 							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
 							assertNotNull(paymentOption);
@@ -387,7 +387,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});
@@ -423,7 +423,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
 							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
 							assertNotNull(paymentOption);
@@ -442,7 +442,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});
@@ -478,7 +478,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
 							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
 							assertNotNull(paymentOption);
@@ -497,7 +497,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});
@@ -533,7 +533,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
 							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
 							assertNotNull(paymentOption);
@@ -552,7 +552,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});
@@ -584,7 +584,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
 							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
 							assertNotNull(paymentOption);
@@ -616,7 +616,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});
@@ -651,7 +651,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							inviata.set(invocation.getArgument(1));
 							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 						}
@@ -661,7 +661,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});
