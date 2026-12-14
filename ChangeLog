@@ -18,6 +18,8 @@
 	- import statici di mock e never (S8924), mock creati in variabili
 	locali invece che dentro thenReturn (S9016), riferimento a metodo al
 	posto della lambda (S1612).
+	- anche i 3 Answer anonimi dei test v3 di UC_2_AggiornamentiTest come
+	lambda o riferimenti a metodo, senza "throws Throwable" (S9357).
 
 	* [Qualita'] Escluso dall'analisi Sonar lo script della pipeline
 	.github/workflows/scripts/analyze_licenses.py (sonar.exclusions nel

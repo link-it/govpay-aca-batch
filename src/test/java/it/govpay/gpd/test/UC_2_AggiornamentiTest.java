@@ -1140,30 +1140,15 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 			// caricamento presso GPD versamento gia' caricato, ma rimasto in DRAFT
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) throws Throwable {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT));
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT));
 
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponsePublishPositionOk);
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
