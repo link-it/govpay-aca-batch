@@ -3,7 +3,6 @@ package it.govpay.gpd.test;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -69,13 +68,13 @@ class ScheduledJobRunnerTest {
             .thenReturn(new PreExecutionResult(PreExecutionCheckResult.CAN_PROCEED, null, null));
 
         JobExecution launched = new JobExecution(2L, new JobInstance(1L, JOB_NAME), new JobParameters());
-        when(jobExecutionHelper.runJob(eq(pendenzaSenderJob), eq(JOB_NAME), eq(TriggerType.SCHEDULED)))
+        when(jobExecutionHelper.runJob(pendenzaSenderJob, JOB_NAME, TriggerType.SCHEDULED))
             .thenReturn(launched);
 
         JobExecution result = runner.runBatchPendenzeJob();
 
         assertNotNull(result);
-        verify(jobExecutionHelper).runJob(eq(pendenzaSenderJob), eq(JOB_NAME), eq(TriggerType.SCHEDULED));
+        verify(jobExecutionHelper).runJob(pendenzaSenderJob, JOB_NAME, TriggerType.SCHEDULED);
     }
 
     @Test
@@ -84,13 +83,13 @@ class ScheduledJobRunnerTest {
             .thenReturn(new PreExecutionResult(PreExecutionCheckResult.STALE_ABANDONED_CAN_PROCEED, null, null));
 
         JobExecution launched = new JobExecution(2L, new JobInstance(1L, JOB_NAME), new JobParameters());
-        when(jobExecutionHelper.runJob(eq(pendenzaSenderJob), eq(JOB_NAME), eq(TriggerType.SCHEDULED)))
+        when(jobExecutionHelper.runJob(pendenzaSenderJob, JOB_NAME, TriggerType.SCHEDULED))
             .thenReturn(launched);
 
         JobExecution result = runner.runBatchPendenzeJob();
 
         assertNotNull(result);
-        verify(jobExecutionHelper).runJob(eq(pendenzaSenderJob), eq(JOB_NAME), eq(TriggerType.SCHEDULED));
+        verify(jobExecutionHelper).runJob(pendenzaSenderJob, JOB_NAME, TriggerType.SCHEDULED);
     }
 
     @Test

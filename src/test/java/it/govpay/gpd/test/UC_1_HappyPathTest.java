@@ -20,7 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.stubbing.Answer;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.test.JobLauncherTestUtils;
+import org.springframework.batch.test.JobOperatorTestUtils;
 import org.springframework.batch.test.JobRepositoryTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,7 +68,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 	GpdApiService gpdApiService;
 
 	@Autowired
-	private JobLauncherTestUtils jobLauncherTestUtils;
+	private JobOperatorTestUtils jobOperatorTestUtils;
 
 	@Autowired
 	private JobRepositoryTestUtils jobRepositoryTestUtils;
@@ -83,8 +83,8 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 	DebtPositionsApiApi gpdApi;
 	DebtPositionActionsApiApi gpdActionsApi;
 
-	private void initailizeJobLauncherTestUtils() {
-		jobLauncherTestUtils.setJob(job);
+	private void initailizeJobOperatorTestUtils() {
+		jobOperatorTestUtils.setJob(job);
 	}
 
 	@AfterEach
@@ -105,7 +105,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiService.getGpdActionsApi(any())).thenReturn(gpdActionsApi);
 		Mockito.lenient().when(gpdApiService.getGpdBasePath(any())).thenReturn("http://fakehost:8080/");
 
-		initailizeJobLauncherTestUtils();
+		initailizeJobOperatorTestUtils();
 	}
 	
 	@Test
@@ -119,8 +119,8 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 					}
 				});
 
-		initailizeJobLauncherTestUtils();
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		initailizeJobOperatorTestUtils();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 	}
 
@@ -153,7 +153,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -185,7 +185,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -240,7 +240,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(4, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(4, this.versamentoRepository.count());
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(4, this.versamentoFullRepository.count());
@@ -286,7 +286,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -345,7 +345,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -396,7 +396,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -451,7 +451,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -506,7 +506,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -561,7 +561,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -625,7 +625,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -666,7 +666,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 						}
 					});
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertNotNull(inviata.get());
