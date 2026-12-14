@@ -1,5 +1,13 @@
 2026-12-14  Giuliano Pintori <pintori@link.it>
 
+	* [Test] Segnalazioni Sonar dei test presenti solo sul ramo 3.11.x:
+	- JobOperatorTestUtils.startJob() anche in UC_6_PosizioneDebitoriaTest,
+	UC_7_NomeUfficioTest, UC_8_DaLibreriaTest e nei test v3 di
+	UC_2_AggiornamentiTest (S5738);
+	- import statici di mock e never (S8924), mock creati in variabili
+	locali invece che dentro thenReturn (S9016), riferimento a metodo al
+	posto della lambda (S1612).
+
 	* [Qualita'] Escluso dall'analisi Sonar lo script della pipeline
 	.github/workflows/scripts/analyze_licenses.py (sonar.exclusions nel
 	pom.xml): e' codice di supporto della CI, non del batch, e generava 20

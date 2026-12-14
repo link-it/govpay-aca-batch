@@ -1440,8 +1440,8 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			// la lettura di verifica confirma lo stato DRAFT: va completata la pubblicazione

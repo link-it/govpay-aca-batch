@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mock;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -32,7 +33,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.stubbing.Answer;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.test.JobLauncherTestUtils;
+import org.springframework.batch.test.JobOperatorTestUtils;
 import org.springframework.batch.test.JobRepositoryTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -95,7 +96,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 	GpdApiService gpdApiService;
 
 	@Autowired
-	private JobLauncherTestUtils jobLauncherTestUtils;
+	private JobOperatorTestUtils jobOperatorTestUtils;
 
 	@Autowired
 	private JobRepositoryTestUtils jobRepositoryTestUtils;
@@ -133,14 +134,14 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		MockitoAnnotations.openMocks(this);
 		this.cleanDB();
 
-		gpdApiV3 = Mockito.mock(DebtPositionsApiInstallmentsAndPaymentOptionsManagerApi.class);
-		gpdActionsApiV3 = Mockito.mock(DebtPositionActionsApiApi.class);
+		gpdApiV3 = mock(DebtPositionsApiInstallmentsAndPaymentOptionsManagerApi.class);
+		gpdActionsApiV3 = mock(DebtPositionActionsApiApi.class);
 
 		Mockito.lenient().when(gpdApiService.getGpdApiV3(any())).thenReturn(gpdApiV3);
 		Mockito.lenient().when(gpdApiService.getGpdActionsApiV3(any())).thenReturn(gpdActionsApiV3);
 		Mockito.lenient().when(gpdApiService.getGpdBasePathV3(any())).thenReturn("http://fakehost:8080/");
 
-		jobLauncherTestUtils.setJob(job);
+		jobOperatorTestUtils.setJob(job);
 	}
 
 	@AfterEach
@@ -173,7 +174,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
 				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelResponseV3>>) invocation -> PaymentPositionModelV3Utils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		DocumentoFullEntity documentoAggiornato = documentoFullRepository.findById(documento.getId()).orElseThrow();
@@ -196,7 +197,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		PosizioneDebitoriaUtils.creaRata(versamentoFullRepository, applicazioneRepository, dominioRepository,
 				opzione.getId(), "DOC-002", 1, 10.00, StatoVersamento.ESEGUITO);
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		DocumentoFullEntity documentoAggiornato = documentoFullRepository.findById(documento.getId()).orElseThrow();
@@ -225,7 +226,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.updatePositionWithHttpInfo(any(), any(), any(), any(), any()))
 				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelV3>>) PaymentPositionModelV3Utils::creaResponseUpdateOk);
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		DocumentoFullEntity documentoAggiornato = documentoFullRepository.findById(documento.getId()).orElseThrow();
@@ -255,7 +256,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
 				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelResponseV3>>) invocation -> PaymentPositionModelV3Utils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiV3).updatePositionWithHttpInfo(any(), any(), any(), org.mockito.ArgumentMatchers.eq(true), any());
@@ -282,7 +283,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.updatePositionWithHttpInfo(any(), any(), any(), any(), any()))
 				.thenThrow(new HttpClientErrorException(HttpStatus.NOT_FOUND, "Not Found"));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiV3).updatePositionWithHttpInfo(any(), any(), any(), org.mockito.ArgumentMatchers.eq(false), any());
@@ -307,7 +308,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
 				.thenThrow(new HttpClientErrorException(HttpStatus.NOT_FOUND, "Not Found"));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdActionsApiV3, never()).publishPositionWithHttpInfo(any(), any(), any());
@@ -331,7 +332,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
 				.thenThrow(new HttpClientErrorException(HttpStatus.NOT_FOUND, "Not Found"));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdActionsApiV3, never()).publishPositionWithHttpInfo(any(), any(), any());
@@ -359,7 +360,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
 				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelResponseV3>>) invocation -> PaymentPositionModelV3Utils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		ArgumentCaptor<PaymentPositionModelV3> modelCaptor = ArgumentCaptor.forClass(PaymentPositionModelV3.class);
@@ -389,7 +390,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
 				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelResponseV3>>) invocation -> PaymentPositionModelV3Utils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		ArgumentCaptor<PaymentPositionModelV3> modelCaptor = ArgumentCaptor.forClass(PaymentPositionModelV3.class);
@@ -425,7 +426,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.updatePositionWithHttpInfo(any(), any(), any(), any(), any()))
 				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelV3>>) PaymentPositionModelV3Utils::creaResponseUpdateOk);
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		ArgumentCaptor<PaymentPositionModelV3> modelCaptor = ArgumentCaptor.forClass(PaymentPositionModelV3.class);
@@ -466,7 +467,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.updatePositionWithHttpInfo(any(), any(), any(), any(), any()))
 				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelV3>>) PaymentPositionModelV3Utils::creaResponseUpdateOk);
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiV3, times(1)).updatePositionWithHttpInfo(any(), any(), any(), org.mockito.ArgumentMatchers.eq(true), any());
@@ -486,7 +487,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		PosizioneDebitoriaUtils.creaRata(versamentoFullRepository, applicazioneRepository, dominioRepository,
 				opzione.getId(), "DOC-012", 1, 10.00, StatoVersamento.NON_ESEGUITO);
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiService, never()).getGpdApiV3(any());
@@ -508,7 +509,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		PosizioneDebitoriaUtils.creaRata(versamentoFullRepository, applicazioneRepository, dominioRepository,
 				opzione.getId(), "DOC-013", 1, 10.00, StatoVersamento.NON_ESEGUITO);
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiService, never()).getGpdApiV3(any());
@@ -534,7 +535,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
 				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelResponseV3>>) invocation -> PaymentPositionModelV3Utils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		ArgumentCaptor<PaymentPositionModelV3> modelCaptor = ArgumentCaptor.forClass(PaymentPositionModelV3.class);
@@ -572,7 +573,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.updatePositionWithHttpInfo(any(), any(), any(), org.mockito.ArgumentMatchers.eq(false), any()))
 				.thenThrow(new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error"));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiV3, times(1)).updatePositionWithHttpInfo(any(), any(), any(), org.mockito.ArgumentMatchers.eq(false), any());
@@ -595,7 +596,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
 				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelResponseV3>>) invocation -> PaymentPositionModelV3Utils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiV3, times(1)).updatePositionWithHttpInfo(any(), any(), any(), org.mockito.ArgumentMatchers.eq(false), any());
@@ -621,7 +622,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		voce.setIdVersamento(rataRimossa.getId());
 		singoloVersamentoFullRepository.save(voce);
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiV3, never()).updatePositionWithHttpInfo(any(), any(), any(), any(), any());
@@ -638,7 +639,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 	}
 
 	private PaymentPositionModelV3 eseguiEOttieniPayloadCreate() throws Exception {
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		ArgumentCaptor<PaymentPositionModelV3> modelCaptor = ArgumentCaptor.forClass(PaymentPositionModelV3.class);
@@ -745,7 +746,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 
 		Mockito.lenient().when(gpdApiV3.deletePositionWithHttpInfo(any(), any(), any())).thenReturn(ResponseEntity.ok("deleted"));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiV3, times(1)).deletePositionWithHttpInfo(any(), any(), any());
@@ -767,7 +768,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.deletePositionWithHttpInfo(any(), any(), any()))
 				.thenThrow(new org.springframework.web.client.HttpClientErrorException(org.springframework.http.HttpStatus.CONFLICT));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiV3, times(1)).deletePositionWithHttpInfo(any(), any(), any());
@@ -794,7 +795,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 
 		Mockito.lenient().when(gpdApiV3.deletePositionWithHttpInfo(any(), any(), any())).thenReturn(ResponseEntity.ok("deleted"));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiV3, times(1)).deletePositionWithHttpInfo(any(), any(), any());
@@ -820,7 +821,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		Mockito.lenient().when(gpdApiV3.deletePositionWithHttpInfo(any(), any(), any()))
 				.thenThrow(new org.springframework.web.client.HttpServerErrorException(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR));
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		verify(gpdApiV3, times(1)).deletePositionWithHttpInfo(any(), any(), any());
@@ -832,12 +833,13 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 	@Test
 	@DisplayName("Coesistenza: una pendenza legacy e una posizione v3 nello stesso giro, ciascuna spedita una sola volta dal proprio step")
 	void UC_6_21_PendenzaLegacyEPosizioneV3_Disgiunte() throws Exception {
-		it.govpay.gpd.client.api.DebtPositionsApiApi gpdApiLegacy = Mockito.mock(it.govpay.gpd.client.api.DebtPositionsApiApi.class);
+		it.govpay.gpd.client.api.DebtPositionsApiApi gpdApiLegacy = mock(it.govpay.gpd.client.api.DebtPositionsApiApi.class);
 		Mockito.lenient().when(gpdApiService.getGpdApi(any())).thenReturn(gpdApiLegacy);
-		Mockito.lenient().when(gpdApiService.getGpdActionsApi(any())).thenReturn(Mockito.mock(it.govpay.gpd.client.api.DebtPositionActionsApiApi.class));
+		it.govpay.gpd.client.api.DebtPositionActionsApiApi gpdActionsApiLegacy = mock(it.govpay.gpd.client.api.DebtPositionActionsApiApi.class);
+		Mockito.lenient().when(gpdApiService.getGpdActionsApi(any())).thenReturn(gpdActionsApiLegacy);
 		Mockito.lenient().when(gpdApiService.getGpdBasePath(any())).thenReturn("http://fakehost:8080/");
 		Mockito.lenient().when(gpdApiLegacy.createPositionWithHttpInfo(any(), any(), any(), any()))
-				.thenAnswer(invocation -> it.govpay.gpd.test.utils.PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation));
+				.thenAnswer(it.govpay.gpd.test.utils.PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 		Mockito.lenient().when(gpdApiLegacy.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
 				.thenAnswer(invocation -> it.govpay.gpd.test.utils.PaymentPositionModelUtils.creaResponseGetPositionOk(invocation,
 						it.govpay.gpd.client.beans.PaymentPositionModelBaseResponse.StatusEnum.VALID));
@@ -853,7 +855,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 				opzione.getId(), "DOC-021", 1, 10.00, StatoVersamento.NON_ESEGUITO);
 		mockCreazioneV3();
 
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 		ArgumentCaptor<it.govpay.gpd.client.beans.PaymentPositionModel> legacyCaptor = ArgumentCaptor.forClass(it.govpay.gpd.client.beans.PaymentPositionModel.class);
