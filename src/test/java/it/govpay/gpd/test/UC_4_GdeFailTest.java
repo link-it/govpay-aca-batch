@@ -97,7 +97,7 @@ class UC_4_GdeFailTest extends UC_00_BaseTest {
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 						}
 					});
@@ -106,7 +106,7 @@ class UC_4_GdeFailTest extends UC_00_BaseTest {
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
 					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
 						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
+						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
 							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
 						}
 					});

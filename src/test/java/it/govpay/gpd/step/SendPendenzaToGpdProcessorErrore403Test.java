@@ -60,13 +60,13 @@ class SendPendenzaToGpdProcessorErrore403Test {
 
 	@Test
 	void pendenzaRitentataConPolicyDisattiva() throws Exception {
-		ReflectionTestUtils.setField(this.processor, "scartaErrore403", false);
+		ReflectionTestUtils.setField(this.processor, "scartaErrore403", Boolean.FALSE);
 		assertNull(this.processor.process(this.item));
 	}
 
 	@Test
 	void pendenzaScartataConPolicyAttiva() throws Exception {
-		ReflectionTestUtils.setField(this.processor, "scartaErrore403", true);
+		ReflectionTestUtils.setField(this.processor, "scartaErrore403", Boolean.TRUE);
 		assertSame(this.item, this.processor.process(this.item));
 	}
 
