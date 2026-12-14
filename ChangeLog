@@ -5,6 +5,14 @@
 	pom.xml): e' codice di supporto della CI, non del batch, e generava 20
 	segnalazioni HIGH (S1192, S3776).
 
+	* [Test] Corrette le segnalazioni Sonar dei test (101):
+	- API deprecate e da rimuovere: JobLauncherTestUtils.launchJob()
+	sostituito da JobOperatorTestUtils.startJob() di Spring Batch 6; header
+	delle risposte simulate come HttpHeaders invece di MultiValueMap, per il
+	costruttore di ResponseEntity non deprecato (S5738);
+	- tolti gli eq() inutili nelle chiamate a runJob dei mock (S6068);
+	- assertion su /actuator/prometheus unite in una sola catena (S5853).
+
 2026-12-13  Giuliano Pintori <pintori@link.it>
 
 	* [Build] Job build: anche le versioni del plugin OWASP e del progetto si

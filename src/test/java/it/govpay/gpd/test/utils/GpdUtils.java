@@ -3,16 +3,16 @@ package it.govpay.gpd.test.utils;
 import java.util.UUID;
 
 import org.mockito.invocation.InvocationOnMock;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.MultiValueMap;
 
 import it.govpay.gpd.client.beans.ProblemJson;
 
 public class GpdUtils {
 	
-	public static MultiValueMap<String, String> getHeadersCreatedOk(String xRequestId) {
-		MultiValueMap<String, String> headers = new org.springframework.util.LinkedMultiValueMap<>();
+	public static HttpHeaders getHeadersCreatedOk(String xRequestId) {
+		HttpHeaders headers = new HttpHeaders();
 		headers.add("Content-Length", "100");
 		headers.add("Content-Type", "application/json");
 		if(xRequestId == null)
@@ -21,8 +21,8 @@ public class GpdUtils {
 		return headers;
 	}
 	
-	public static MultiValueMap<String, String> getHeadersProblem(String xRequestId) {
-		MultiValueMap<String, String> headers = new org.springframework.util.LinkedMultiValueMap<>();
+	public static HttpHeaders getHeadersProblem(String xRequestId) {
+		HttpHeaders headers = new HttpHeaders();
 		headers.add("Content-Length", "100");
 		headers.add("Content-Type", "application/problem+json");
 		if(xRequestId == null)
