@@ -1,5 +1,10 @@
 2026-12-14  Giuliano Pintori <pintori@link.it>
 
+	* [Qualita'] Escluso dall'analisi Sonar lo script della pipeline
+	.github/workflows/scripts/analyze_licenses.py (sonar.exclusions nel
+	pom.xml): e' codice di supporto della CI, non del batch, e generava 20
+	segnalazioni HIGH (S1192, S3776).
+
 	* [Test] Corrette le segnalazioni Sonar dei test (101):
 	- API deprecate e da rimuovere: JobLauncherTestUtils.launchJob()
 	sostituito da JobOperatorTestUtils.startJob() di Spring Batch 6; header
