@@ -28,6 +28,8 @@
 		<govpay-common-pendenze.version>1.0.0-SNAPSHOT</govpay-common-pendenze.version>
 
 		<sonar.coverage.exclusions>**/test/**,**/*Test*.java</sonar.coverage.exclusions>
+		<!-- Script di supporto della pipeline (analisi delle licenze), non codice del batch -->
+		<sonar.exclusions>.github/workflows/scripts/analyze_licenses.py</sonar.exclusions>
 
 		<!-- Valori del profilo jar, usati anche quando si attiva solo un altro
 		     profilo (es. -Pdist) e il profilo jar non e' attivo -->

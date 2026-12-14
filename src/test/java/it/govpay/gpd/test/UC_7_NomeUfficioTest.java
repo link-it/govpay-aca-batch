@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mock;
 
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
@@ -19,7 +20,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.test.JobLauncherTestUtils;
+import org.springframework.batch.test.JobOperatorTestUtils;
 import org.springframework.batch.test.JobRepositoryTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,7 +95,7 @@ class UC_7_NomeUfficioTest extends UC_00_BaseTest {
 	GpdApiService gpdApiService;
 
 	@Autowired
-	private JobLauncherTestUtils jobLauncherTestUtils;
+	private JobOperatorTestUtils jobOperatorTestUtils;
 
 	@Autowired
 	private JobRepositoryTestUtils jobRepositoryTestUtils;
@@ -130,19 +131,20 @@ class UC_7_NomeUfficioTest extends UC_00_BaseTest {
 				.dominio(dominio)
 				.build());
 
-		gpdApiLegacy = Mockito.mock(DebtPositionsApiApi.class);
-		gpdApiV3 = Mockito.mock(DebtPositionsApiInstallmentsAndPaymentOptionsManagerApi.class);
+		gpdApiLegacy = mock(DebtPositionsApiApi.class);
+		gpdApiV3 = mock(DebtPositionsApiInstallmentsAndPaymentOptionsManagerApi.class);
+
+		it.govpay.gpd.client.api.DebtPositionActionsApiApi gpdActionsApiLegacy = mock(it.govpay.gpd.client.api.DebtPositionActionsApiApi.class);
+		it.govpay.gpd.client.v3.api.DebtPositionActionsApiApi gpdActionsApiV3 = mock(it.govpay.gpd.client.v3.api.DebtPositionActionsApiApi.class);
 
 		Mockito.lenient().when(gpdApiService.getGpdApi(any())).thenReturn(gpdApiLegacy);
-		Mockito.lenient().when(gpdApiService.getGpdActionsApi(any()))
-				.thenReturn(Mockito.mock(it.govpay.gpd.client.api.DebtPositionActionsApiApi.class));
+		Mockito.lenient().when(gpdApiService.getGpdActionsApi(any())).thenReturn(gpdActionsApiLegacy);
 		Mockito.lenient().when(gpdApiService.getGpdBasePath(any())).thenReturn("http://fakehost:8080/");
 		Mockito.lenient().when(gpdApiService.getGpdApiV3(any())).thenReturn(gpdApiV3);
-		Mockito.lenient().when(gpdApiService.getGpdActionsApiV3(any()))
-				.thenReturn(Mockito.mock(it.govpay.gpd.client.v3.api.DebtPositionActionsApiApi.class));
+		Mockito.lenient().when(gpdApiService.getGpdActionsApiV3(any())).thenReturn(gpdActionsApiV3);
 		Mockito.lenient().when(gpdApiService.getGpdBasePathV3(any())).thenReturn("http://fakehost:8080/");
 
-		jobLauncherTestUtils.setJob(job);
+		jobOperatorTestUtils.setJob(job);
 	}
 
 	@AfterEach
@@ -253,7 +255,7 @@ class UC_7_NomeUfficioTest extends UC_00_BaseTest {
 	}
 
 	private void eseguiJob() throws Exception {
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 	}
 }

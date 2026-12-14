@@ -10,12 +10,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.stubbing.Answer;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.test.JobLauncherTestUtils;
+import org.springframework.batch.test.JobOperatorTestUtils;
 import org.springframework.batch.test.JobRepositoryTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +22,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ActiveProfiles;
@@ -35,10 +32,7 @@ import org.springframework.web.client.HttpServerErrorException;
 import it.govpay.gpd.Application;
 import it.govpay.gpd.client.api.DebtPositionActionsApiApi;
 import it.govpay.gpd.client.api.DebtPositionsApiApi;
-import it.govpay.gpd.client.beans.PaymentPositionModel;
-import it.govpay.gpd.client.beans.PaymentPositionModelBaseResponse;
 import it.govpay.gpd.client.beans.PaymentPositionModelBaseResponse.StatusEnum;
-import it.govpay.gpd.client.beans.ProblemJson;
 import it.govpay.gpd.service.GpdApiService;
 import it.govpay.gpd.test.utils.GpdUtils;
 import it.govpay.gpd.test.utils.PaymentPositionModelUtils;
@@ -58,7 +52,7 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 	GpdApiService gpdApiService;
 
 	@Autowired
-	private JobLauncherTestUtils jobLauncherTestUtils;
+	private JobOperatorTestUtils jobOperatorTestUtils;
 
 	@Autowired
 	private JobRepositoryTestUtils jobRepositoryTestUtils;
@@ -73,8 +67,8 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 	DebtPositionsApiApi gpdApi;
 	DebtPositionActionsApiApi gpdActionsApi;
 
-	private void initailizeJobLauncherTestUtils() {
-		jobLauncherTestUtils.setJob(job);
+	private void initailizeJobOperatorTestUtils() {
+		jobOperatorTestUtils.setJob(job);
 	}
 
 	@AfterEach
@@ -104,28 +98,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -146,19 +130,14 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) throws Throwable {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.SERVICE_UNAVAILABLE);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.SERVICE_UNAVAILABLE));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -179,28 +158,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -220,28 +189,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()))
-			.thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-				@Override
-				public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-					return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-				}
-			});
+			.thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -262,28 +221,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -303,28 +252,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()))
-			.thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-				@Override
-				public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-					return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-				}
-			});
+			.thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -345,28 +284,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 					.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -386,28 +315,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()))
-			.thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-				@Override
-				public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-					return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-				}
-			});
+			.thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -428,28 +347,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 					.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -469,28 +378,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()))
-			.thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-				@Override
-				public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-					return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-				}
-			});
+			.thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -511,28 +410,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 					.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -552,28 +441,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()))
-			.thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-				@Override
-				public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-					return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-				}
-			});
+			.thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -594,28 +473,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 					.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -635,28 +504,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()))
-			.thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-				@Override
-				public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-					return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-				}
-			});
+			.thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -677,28 +536,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 					.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -718,28 +567,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()))
-			.thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-				@Override
-				public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-					return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-				}
-			});
+			.thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -761,19 +600,14 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) throws Throwable {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.BAD_REQUEST);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.BAD_REQUEST));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -801,8 +635,8 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -823,19 +657,14 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) throws Throwable {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.NOT_FOUND);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.NOT_FOUND));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -863,8 +692,8 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -885,37 +714,22 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) throws Throwable {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT));
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT));
 
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponsePublishPositionOk);
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -941,28 +755,18 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT));
 
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponsePublishPositionOk);
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -983,19 +787,14 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) throws Throwable {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.INTERNAL_SERVER_ERROR);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.INTERNAL_SERVER_ERROR));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());
@@ -1023,8 +822,8 @@ class UC_3_GdeTest extends UC_00_BaseTest {
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 			assertEquals(1, this.versamentoRepository.count());
 
-			initailizeJobLauncherTestUtils();
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			initailizeJobOperatorTestUtils();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			assertEquals(1, this.versamentoFullRepository.count());

@@ -103,7 +103,7 @@ class BatchControllerTest {
                 .thenReturn(null);
 
         JobExecution mockExecution = createJobExecution(CLUSTER_ID, BatchStatus.COMPLETED);
-        when(jobExecutionHelper.runJob(eq(pendenzaSenderJob), eq(Costanti.SEND_PENDENZE_GPD_JOBNAME), eq(TriggerType.MANUAL)))
+        when(jobExecutionHelper.runJob(pendenzaSenderJob, Costanti.SEND_PENDENZE_GPD_JOBNAME, TriggerType.MANUAL))
                 .thenReturn(mockExecution);
 
         ResponseEntity<Object> response = batchController.eseguiJobEndpoint(false);
@@ -114,7 +114,7 @@ class BatchControllerTest {
         // Attendi che il job asincrono venga avviato
         Awaitility.await()
                 .atMost(2, TimeUnit.SECONDS)
-                .untilAsserted(() -> verify(jobExecutionHelper).runJob(eq(pendenzaSenderJob), eq(Costanti.SEND_PENDENZE_GPD_JOBNAME), eq(TriggerType.MANUAL)));
+                .untilAsserted(() -> verify(jobExecutionHelper).runJob(pendenzaSenderJob, Costanti.SEND_PENDENZE_GPD_JOBNAME, TriggerType.MANUAL));
     }
 
     @Test
@@ -123,7 +123,7 @@ class BatchControllerTest {
                 .thenReturn(null);
 
         JobExecution mockExecution = createJobExecution(CLUSTER_ID, BatchStatus.COMPLETED);
-        when(jobExecutionHelper.runJob(eq(pendenzaSenderJob), eq(Costanti.SEND_PENDENZE_GPD_JOBNAME), eq(TriggerType.MANUAL)))
+        when(jobExecutionHelper.runJob(pendenzaSenderJob, Costanti.SEND_PENDENZE_GPD_JOBNAME, TriggerType.MANUAL))
                 .thenReturn(mockExecution);
 
         ResponseEntity<Object> response = batchController.eseguiJobEndpoint(true);
@@ -166,7 +166,7 @@ class BatchControllerTest {
                 .thenReturn(true);
 
         JobExecution mockExecution = createJobExecution(CLUSTER_ID, BatchStatus.COMPLETED);
-        when(jobExecutionHelper.runJob(eq(pendenzaSenderJob), eq(Costanti.SEND_PENDENZE_GPD_JOBNAME), eq(TriggerType.MANUAL)))
+        when(jobExecutionHelper.runJob(pendenzaSenderJob, Costanti.SEND_PENDENZE_GPD_JOBNAME, TriggerType.MANUAL))
                 .thenReturn(mockExecution);
 
         ResponseEntity<Object> response = batchController.eseguiJobEndpoint(false);
@@ -204,7 +204,7 @@ class BatchControllerTest {
                 .thenReturn(true);
 
         JobExecution mockExecution = createJobExecution(CLUSTER_ID, BatchStatus.COMPLETED);
-        when(jobExecutionHelper.runJob(eq(pendenzaSenderJob), eq(Costanti.SEND_PENDENZE_GPD_JOBNAME), eq(TriggerType.MANUAL)))
+        when(jobExecutionHelper.runJob(pendenzaSenderJob, Costanti.SEND_PENDENZE_GPD_JOBNAME, TriggerType.MANUAL))
                 .thenReturn(mockExecution);
 
         ResponseEntity<Object> response = batchController.eseguiJobEndpoint(true);
@@ -254,7 +254,7 @@ class BatchControllerTest {
         when(jobConcurrencyService.getCurrentRunningJobExecution(Costanti.SEND_PENDENZE_GPD_JOBNAME))
                 .thenReturn(null);
 
-        when(jobExecutionHelper.runJob(eq(pendenzaSenderJob), eq(Costanti.SEND_PENDENZE_GPD_JOBNAME), eq(TriggerType.MANUAL)))
+        when(jobExecutionHelper.runJob(pendenzaSenderJob, Costanti.SEND_PENDENZE_GPD_JOBNAME, TriggerType.MANUAL))
                 .thenThrow(new RuntimeException("Job execution failed"));
 
         ResponseEntity<Object> response = batchController.eseguiJobEndpoint(false);
@@ -263,7 +263,7 @@ class BatchControllerTest {
 
         Awaitility.await()
                 .atMost(2, TimeUnit.SECONDS)
-                .untilAsserted(() -> verify(jobExecutionHelper).runJob(eq(pendenzaSenderJob), eq(Costanti.SEND_PENDENZE_GPD_JOBNAME), eq(TriggerType.MANUAL)));
+                .untilAsserted(() -> verify(jobExecutionHelper).runJob(pendenzaSenderJob, Costanti.SEND_PENDENZE_GPD_JOBNAME, TriggerType.MANUAL));
     }
 
     // ============ Test getDisplayName/getDescription/info (ereditato) ============

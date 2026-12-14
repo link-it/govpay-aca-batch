@@ -10,6 +10,8 @@ import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -27,7 +29,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.test.JobLauncherTestUtils;
+import org.springframework.batch.test.JobOperatorTestUtils;
 import org.springframework.batch.test.JobRepositoryTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,7 +98,7 @@ class UC_8_DaLibreriaTest {
 	GpdApiService gpdApiService;
 
 	@Autowired
-	private JobLauncherTestUtils jobLauncherTestUtils;
+	private JobOperatorTestUtils jobOperatorTestUtils;
 
 	@Autowired
 	private JobRepositoryTestUtils jobRepositoryTestUtils;
@@ -118,10 +120,10 @@ class UC_8_DaLibreriaTest {
 
 	@BeforeEach
 	void setUp() {
-		gpdApiV3 = Mockito.mock(DebtPositionsApiInstallmentsAndPaymentOptionsManagerApi.class);
+		gpdApiV3 = mock(DebtPositionsApiInstallmentsAndPaymentOptionsManagerApi.class);
 		Mockito.lenient().when(gpdApiService.getGpdApiV3(any())).thenReturn(gpdApiV3);
-		Mockito.lenient().when(gpdApiService.getGpdActionsApiV3(any()))
-				.thenReturn(Mockito.mock(it.govpay.gpd.client.v3.api.DebtPositionActionsApiApi.class));
+		it.govpay.gpd.client.v3.api.DebtPositionActionsApiApi gpdActionsApiV3 = mock(it.govpay.gpd.client.v3.api.DebtPositionActionsApiApi.class);
+		Mockito.lenient().when(gpdApiService.getGpdActionsApiV3(any())).thenReturn(gpdActionsApiV3);
 		Mockito.lenient().when(gpdApiService.getGpdBasePathV3(any())).thenReturn("http://fakehost:8080/");
 		Mockito.lenient().when(gpdApiV3.createPositionWithHttpInfo(any(), any(), any(), any()))
 				.thenAnswer(PaymentPositionModelV3Utils::creaResponseCreateOk);
@@ -130,7 +132,7 @@ class UC_8_DaLibreriaTest {
 		Mockito.lenient().when(gpdApiV3.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
 				.thenAnswer(invocation -> PaymentPositionModelV3Utils.creaResponseGetPositionOk(invocation,
 						PaymentPositionModelResponseV3.StatusEnum.VALID));
-		jobLauncherTestUtils.setJob(job);
+		jobOperatorTestUtils.setJob(job);
 	}
 
 	@AfterEach
@@ -369,7 +371,7 @@ class UC_8_DaLibreriaTest {
 	// ── Esecuzione e controlli ──────────────────────────────────────────────
 
 	private void eseguiJob() throws Exception {
-		JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
 		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 	}
 
@@ -388,14 +390,14 @@ class UC_8_DaLibreriaTest {
 	private PaymentPositionModelV3 payloadCreazione() {
 		ArgumentCaptor<PaymentPositionModelV3> payload = ArgumentCaptor.forClass(PaymentPositionModelV3.class);
 		verify(gpdApiV3).createPositionWithHttpInfo(any(), payload.capture(), any(), any());
-		verify(gpdApiV3, Mockito.never()).updatePositionWithHttpInfo(any(), any(), any(), anyBoolean(), any());
+		verify(gpdApiV3, never()).updatePositionWithHttpInfo(any(), any(), any(), anyBoolean(), any());
 		return payload.getValue();
 	}
 
 	private PaymentPositionModelV3 payloadAggiornamento(boolean toPublish) {
 		ArgumentCaptor<PaymentPositionModelV3> payload = ArgumentCaptor.forClass(PaymentPositionModelV3.class);
 		verify(gpdApiV3).updatePositionWithHttpInfo(any(), any(), payload.capture(), eq(toPublish), any());
-		verify(gpdApiV3, Mockito.never()).createPositionWithHttpInfo(any(), any(), any(), any());
+		verify(gpdApiV3, never()).createPositionWithHttpInfo(any(), any(), any(), any());
 		return payload.getValue();
 	}
 
