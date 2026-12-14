@@ -16,7 +16,6 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.stubbing.Answer;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.test.JobOperatorTestUtils;
@@ -97,21 +96,11 @@ class UC_6_DataPubblicazioneTest extends UC_00_BaseTest {
 
 		Mockito.lenient()
 		.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-				)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-					@Override
-					public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-					}
-				});
+				)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 		Mockito.lenient()
 		.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-				)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-					@Override
-					public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-						return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-					}
-				});
+				)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 		jobOperatorTestUtils.setJob(job);
 	}

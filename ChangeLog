@@ -1,5 +1,9 @@
 2026-12-14  Giuliano Pintori <pintori@link.it>
 
+	* [Test] Classi anonime Answer dei mock sostituite da lambda, o da
+	riferimenti a metodo quando il corpo e' una sola chiamata (122, S9357);
+	tolti gli import rimasti inutilizzati.
+
 	* [Test] Corrette le segnalazioni SpotBugs dei test:
 	- costanti boolean convertite inutilmente in Boolean: Boolean.TRUE e
 	Boolean.FALSE in ReflectionTestUtils.setField e assertEquals,
