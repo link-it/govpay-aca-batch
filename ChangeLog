@@ -1,5 +1,8 @@
 2026-12-14  Giuliano Pintori <pintori@link.it>
 
+	* [Release] Avanzata la versione del progetto da 2.0.3-SNAPSHOT a 2.0.3
+	(pom.xml, ChangeLog, RELEASE_NOTES.md).
+
 	* [Test] Classi anonime Answer dei mock sostituite da lambda, o da
 	riferimenti a metodo quando il corpo e' una sola chiamata (122, S9357);
 	tolti gli import rimasti inutilizzati.
@@ -23,6 +26,9 @@
 	costruttore di ResponseEntity non deprecato (S5738);
 	- tolti gli eq() inutili nelle chiamate a runJob dei mock (S6068);
 	- assertion su /actuator/prometheus unite in una sola catena (S5853).
+
+	* [Config] Rimossa la password di esempio dalla riga commentata del
+	datasource in application-dev.properties.
 
 2026-12-13  Giuliano Pintori <pintori@link.it>
 
