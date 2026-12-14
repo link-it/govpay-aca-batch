@@ -17,7 +17,6 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.stubbing.Answer;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.test.JobOperatorTestUtils;
@@ -112,12 +111,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 	void TC_01_EmptyRunTest() throws Exception {
 		Mockito.lenient()
 		.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-				)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-					@Override
-					public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-					}
-				});
+				)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 		initailizeJobOperatorTestUtils();
 		JobExecution jobExecution = jobOperatorTestUtils.startJob();
@@ -133,21 +127,11 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 			
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -174,12 +158,7 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.SERVICE_UNAVAILABLE);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.SERVICE_UNAVAILABLE));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -211,30 +190,15 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 			
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 			
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponsePublishPositionOk);
 
 			assertEquals(4, this.versamentoFullRepository.count());
 			assertEquals(4, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -261,26 +225,18 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
-							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
-							assertNotNull(paymentOption);
-							assertEquals(Boolean.TRUE, paymentOption.get(0).isIsPartialPayment());
-							
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
+					)).thenAnswer(invocation -> {
+						PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
+						List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
+						assertNotNull(paymentOption);
+						assertEquals(Boolean.TRUE, paymentOption.get(0).isIsPartialPayment());
+						
+						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 					});
 			
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -307,39 +263,31 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
-							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
-							assertNotNull(paymentOption);
+					)).thenAnswer(invocation -> {
+						PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
+						List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
+						assertNotNull(paymentOption);
+						
+						PaymentOptionModel paymentOptionModel = paymentOption.get(0);
+						
+						List<TransferModel> transferList = paymentOptionModel.getTransfer();
+						assertNotNull(transferList);
+						for (TransferModel transferModel : transferList) {
+							List<TransferMetadataModel> transferMetadata = transferModel.getTransferMetadata();
+							assertNotNull(transferMetadata);
+							assertEquals(1, transferMetadata.size());
 							
-							PaymentOptionModel paymentOptionModel = paymentOption.get(0);
-							
-							List<TransferModel> transferList = paymentOptionModel.getTransfer();
-							assertNotNull(transferList);
-							for (TransferModel transferModel : transferList) {
-								List<TransferMetadataModel> transferMetadata = transferModel.getTransferMetadata();
-								assertNotNull(transferMetadata);
-								assertEquals(1, transferMetadata.size());
-								
-								TransferMetadataModel transferMetadataModel = transferMetadata.get(0);
-								assertEquals("chiave", transferMetadataModel.getKey());
-								assertEquals("valore", transferMetadataModel.getValue());
-							}
-							
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
+							TransferMetadataModel transferMetadataModel = transferMetadata.get(0);
+							assertEquals("chiave", transferMetadataModel.getKey());
+							assertEquals("valore", transferMetadataModel.getValue());
 						}
+						
+						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 					});
 			
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -366,31 +314,23 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
-							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
-							assertNotNull(paymentOption);
-							
-							PaymentOptionModel paymentOptionModel = paymentOption.get(0);
-							
-							List<TransferModel> transferList = paymentOptionModel.getTransfer();
-							assertNotNull(transferList);
-							assertEquals(2, transferList.size());
-							
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
+					)).thenAnswer(invocation -> {
+						PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
+						List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
+						assertNotNull(paymentOption);
+						
+						PaymentOptionModel paymentOptionModel = paymentOption.get(0);
+						
+						List<TransferModel> transferList = paymentOptionModel.getTransfer();
+						assertNotNull(transferList);
+						assertEquals(2, transferList.size());
+						
+						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 					});
 			
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -421,31 +361,23 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
-							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
-							assertNotNull(paymentOption);
-							
-							PaymentOptionModel paymentOptionModel = paymentOption.get(0);
-							
-							List<TransferModel> transferList = paymentOptionModel.getTransfer();
-							assertNotNull(transferList);
-							assertEquals(2, transferList.size());
-							
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
+					)).thenAnswer(invocation -> {
+						PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
+						List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
+						assertNotNull(paymentOption);
+						
+						PaymentOptionModel paymentOptionModel = paymentOption.get(0);
+						
+						List<TransferModel> transferList = paymentOptionModel.getTransfer();
+						assertNotNull(transferList);
+						assertEquals(2, transferList.size());
+						
+						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 					});
 			
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -476,31 +408,23 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
-							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
-							assertNotNull(paymentOption);
-							
-							PaymentOptionModel paymentOptionModel = paymentOption.get(0);
-							
-							List<TransferModel> transferList = paymentOptionModel.getTransfer();
-							assertNotNull(transferList);
-							assertEquals(2, transferList.size());
-							
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
+					)).thenAnswer(invocation -> {
+						PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
+						List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
+						assertNotNull(paymentOption);
+						
+						PaymentOptionModel paymentOptionModel = paymentOption.get(0);
+						
+						List<TransferModel> transferList = paymentOptionModel.getTransfer();
+						assertNotNull(transferList);
+						assertEquals(2, transferList.size());
+						
+						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 					});
 			
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -531,31 +455,23 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
-							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
-							assertNotNull(paymentOption);
-							
-							PaymentOptionModel paymentOptionModel = paymentOption.get(0);
-							
-							List<TransferModel> transferList = paymentOptionModel.getTransfer();
-							assertNotNull(transferList);
-							assertEquals(2, transferList.size());
-							
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
+					)).thenAnswer(invocation -> {
+						PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
+						List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
+						assertNotNull(paymentOption);
+						
+						PaymentOptionModel paymentOptionModel = paymentOption.get(0);
+						
+						List<TransferModel> transferList = paymentOptionModel.getTransfer();
+						assertNotNull(transferList);
+						assertEquals(2, transferList.size());
+						
+						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 					});
 			
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -582,44 +498,36 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
-							List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
-							assertNotNull(paymentOption);
+					)).thenAnswer(invocation -> {
+						PaymentPositionModel paymentPositionModel = invocation.getArgument(1);
+						List<PaymentOptionModel> paymentOption = paymentPositionModel.getPaymentOption();
+						assertNotNull(paymentOption);
 
-							PaymentOptionModel paymentOptionModel = paymentOption.get(0);
+						PaymentOptionModel paymentOptionModel = paymentOption.get(0);
 
-							List<TransferModel> transferList = paymentOptionModel.getTransfer();
-							assertNotNull(transferList);
-							assertEquals(1, transferList.size());
+						List<TransferModel> transferList = paymentOptionModel.getTransfer();
+						assertNotNull(transferList);
+						assertEquals(1, transferList.size());
 
-							TransferModel transferModel = transferList.get(0);
+						TransferModel transferModel = transferList.get(0);
 
-							// Verifica che lo stamp sia presente (MBT)
-							Stamp stamp = transferModel.getStamp();
-							assertNotNull(stamp, "Lo stamp deve essere presente per la Marca da Bollo Telematica");
-							assertNotNull(stamp.getHashDocument());
-							assertNotNull(stamp.getProvincialResidence());
-							assertNotNull(stamp.getStampType());
+						// Verifica che lo stamp sia presente (MBT)
+						Stamp stamp = transferModel.getStamp();
+						assertNotNull(stamp, "Lo stamp deve essere presente per la Marca da Bollo Telematica");
+						assertNotNull(stamp.getHashDocument());
+						assertNotNull(stamp.getProvincialResidence());
+						assertNotNull(stamp.getStampType());
 
-							// Verifica che la category sia valorizzata anche per MBT
-							String category = transferModel.getCategory();
-							assertNotNull(category, "La category deve essere valorizzata anche per la Marca da Bollo Telematica");
+						// Verifica che la category sia valorizzata anche per MBT
+						String category = transferModel.getCategory();
+						assertNotNull(category, "La category deve essere valorizzata anche per la Marca da Bollo Telematica");
 
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
+						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 					});
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -649,22 +557,14 @@ class UC_1_HappyPathTest extends UC_00_BaseTest {
 			AtomicReference<PaymentPositionModel> inviata = new AtomicReference<>();
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							inviata.set(invocation.getArgument(1));
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
+					)).thenAnswer(invocation -> {
+						inviata.set(invocation.getArgument(1));
+						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
 					});
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());

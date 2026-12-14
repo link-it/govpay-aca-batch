@@ -16,7 +16,6 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.stubbing.Answer;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.test.JobOperatorTestUtils;
@@ -111,21 +110,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -166,30 +155,15 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT));
 
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponsePublishPositionOk);
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -219,30 +193,15 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT));
 
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponsePublishPositionOk);
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -272,30 +231,15 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT));
 
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponsePublishPositionOk);
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -321,21 +265,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.updatePositionWithHttpInfo(any(), any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseUpdatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseUpdatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponsePublishPositionOk);
 
 			initailizeJobOperatorTestUtils();
 			jobExecution = jobOperatorTestUtils.startJob();
@@ -359,21 +293,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -399,12 +323,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.updatePositionWithHttpInfo(any(), any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseUpdatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseUpdatePaymentPositionModelOk);
 
 			initailizeJobOperatorTestUtils();
 			jobExecution = jobOperatorTestUtils.startJob();
@@ -430,30 +349,15 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT));
 
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponsePublishPositionOk);
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -481,12 +385,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.updatePositionWithHttpInfo(any(), any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseUpdatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseUpdatePaymentPositionModelOk);
 
 			initailizeJobOperatorTestUtils();
 			jobExecution = jobOperatorTestUtils.startJob();
@@ -512,30 +411,15 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT));
 
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponsePublishPositionOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponsePublishPositionOk);
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -562,12 +446,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.updatePositionWithHttpInfo(any(), any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
-							return GpdUtils.creaResponseUpdateKo(invocation, HttpStatus.SERVICE_UNAVAILABLE);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseUpdateKo(invocation, HttpStatus.SERVICE_UNAVAILABLE));
 
 			initailizeJobOperatorTestUtils();
 			jobExecution = jobOperatorTestUtils.startJob();
@@ -593,30 +472,15 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.DRAFT));
 
 			Mockito.lenient()
 			.when(gpdActionsApi.publishPositionWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -644,21 +508,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -684,12 +538,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.updatePositionWithHttpInfo(any(), any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
-							return GpdUtils.creaResponseUpdateKo(invocation, HttpStatus.NOT_FOUND);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseUpdateKo(invocation, HttpStatus.NOT_FOUND));
 
 			initailizeJobOperatorTestUtils();
 			jobExecution = jobOperatorTestUtils.startJob();
@@ -713,21 +562,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -753,12 +592,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.updatePositionWithHttpInfo(any(), any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
-							return GpdUtils.creaResponseUpdateKo(invocation, HttpStatus.CONFLICT);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseUpdateKo(invocation, HttpStatus.CONFLICT));
 
 			initailizeJobOperatorTestUtils();
 			jobExecution = jobOperatorTestUtils.startJob();
@@ -782,21 +616,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -822,12 +646,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.updatePositionWithHttpInfo(any(), any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
-							return GpdUtils.creaResponseUpdateKo(invocation, HttpStatus.SERVICE_UNAVAILABLE);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseUpdateKo(invocation, HttpStatus.SERVICE_UNAVAILABLE));
 
 			initailizeJobOperatorTestUtils();
 			jobExecution = jobOperatorTestUtils.startJob();
@@ -851,21 +670,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -915,21 +724,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -980,21 +779,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -1044,12 +833,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.FORBIDDEN);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.FORBIDDEN));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -1108,12 +892,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
@@ -1149,21 +928,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 			// caricamento presso GPD versamento gia' caricato
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT));
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -1191,12 +960,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 			// caricamento presso GPD versamento gia' caricato
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT));
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
@@ -1231,12 +995,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 			// caricamento presso GPD versamento gia' caricato
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<ProblemJson>>() {
-						@Override
-						public ResponseEntity<ProblemJson> answer(InvocationOnMock invocation) {
-							return GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT);
-						}
-					});
+					)).thenAnswer(invocation -> GpdUtils.creaResponseKo(invocation, HttpStatus.CONFLICT));
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
@@ -1269,21 +1028,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -1311,12 +1060,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.updatePositionWithHttpInfo(any(), any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseUpdatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseUpdatePaymentPositionModelOk);
 
 			initailizeJobOperatorTestUtils();
 			jobExecution = jobOperatorTestUtils.startJob();
@@ -1340,21 +1084,11 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 			Mockito.lenient()
 			.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-						}
-					});
+					)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
 			assertEquals(1, this.versamentoFullRepository.count());
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
@@ -1382,12 +1116,7 @@ class UC_2_AggiornamentiTest extends UC_00_BaseTest {
 
 			Mockito.lenient()
 			.when(gpdApi.updatePositionWithHttpInfo(any(), any(), any(), any(), any()
-					)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-						@Override
-						public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) {
-							return PaymentPositionModelUtils.creaResponseUpdatePaymentPositionModelOk(invocation);
-						}
-					});
+					)).thenAnswer(PaymentPositionModelUtils::creaResponseUpdatePaymentPositionModelOk);
 
 			initailizeJobOperatorTestUtils();
 			jobExecution = jobOperatorTestUtils.startJob();
