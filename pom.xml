@@ -11,7 +11,7 @@
 	</parent>
 	<groupId>it.govpay.gpd</groupId>
 	<artifactId>batch-caricamento-posizioni-debitorie</artifactId>
-	<version>2.0.2</version>
+	<version>2.0.3</version>
 	<packaging>${packaging.type}</packaging>
 	<name>GovPay - Batch - Caricamento Posizioni Debitorie</name>
 	<description>GovPay Modulo per il caricamento delle Posizioni Debitorie su PagoPA</description>
@@ -25,6 +25,8 @@
 		<owasp.falsePositives.dir>src/main/resources/owasp/falsePositives</owasp.falsePositives.dir>
 
 		<sonar.coverage.exclusions>**/test/**,**/*Test*.java</sonar.coverage.exclusions>
+		<!-- Script di supporto della pipeline (analisi delle licenze), non codice del batch -->
+		<sonar.exclusions>.github/workflows/scripts/analyze_licenses.py</sonar.exclusions>
 
 		<!-- Valori del profilo jar, usati anche quando si attiva solo un altro
 		     profilo (es. -Pdist) e il profilo jar non e' attivo -->

@@ -1,5 +1,27 @@
 # Release Notes
 
+## 2.0.3 — 2026-12-14
+
+Release **di manutenzione** della linea 2.0, per GovPay 3.10.0 o successivo: qualità dei test e della pipeline. Nessuna modifica al codice del batch, alla configurazione, al database o a Docker.
+
+### Correzioni — test (#93, #95, #96)
+- API di Spring Batch 6 e Spring 7 deprecate e da rimuovere: `JobLauncherTestUtils.launchJob()` sostituito da `JobOperatorTestUtils.startJob()`; header delle risposte simulate come `HttpHeaders`, per il costruttore di `ResponseEntity` non deprecato.
+- Segnalazioni Sonar e SpotBugs dei test: `eq()` inutili nei mock, assertion unite, costanti boolean convertite inutilmente in `Boolean`, `throws Throwable` mai lanciato; le classi anonime `Answer` dei mock sono lambda o riferimenti a metodo.
+
+### Correzioni — pipeline e analisi
+- Nei job di build e di verifica del tag le versioni del pom e del plugin OWASP si leggono con `help:evaluate -Doutput`: un errore di Maven ora compare nel log, invece di far fallire il passo senza messaggi.
+- `.github/workflows/scripts/analyze_licenses.py`, script di supporto della CI, escluso dall'analisi Sonar (`sonar.exclusions`, #92).
+
+### Configurazione (#91)
+- Tolta la password di esempio dalla riga commentata del datasource in `application-dev.properties`. Il profilo `dev` è solo per lo sviluppo: nessun effetto sulle installazioni.
+
+### Compatibilita'
+- Invariati: `govpay-bom` 2.0.6, `govpay-common` 2.0.5, Java 21, Spring Boot 4.
+- Richiede GovPay 3.10.0 o successivo, come la 2.0.1 e la 2.0.2. Si aggiorna dalla 2.0.2 sostituendo jar o immagine, senza altri passi.
+
+### Test
+Suite completa verde: **137 test**, 0 falliti.
+
 ## 2.0.2 — 2026-12-12
 
 Release **di manutenzione** della linea 2.0, per GovPay 3.10.0 o successivo: corregge le segnalazioni di SonarCloud del ramo 3.10.x (#88). Nessuna modifica di configurazione, database o Docker.

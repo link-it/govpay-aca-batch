@@ -1,6 +1,7 @@
 package it.govpay.gpd.step;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
@@ -16,17 +17,17 @@ class SendPendenzaToGpdProcessorPolicy403Test {
 
 	@Test
 	void defaultFalse() {
-		assertEquals(false, risolvi(new MockEnvironment()));
+		assertFalse(risolvi(new MockEnvironment()));
 	}
 
 	@Test
 	void nuovaProprieta() {
-		assertEquals(true, risolvi(new MockEnvironment().withProperty(SendPendenzaToGpdProcessor.PROP_SCARTA_403, "true")));
+		assertTrue(risolvi(new MockEnvironment().withProperty(SendPendenzaToGpdProcessor.PROP_SCARTA_403, "true")));
 	}
 
 	@Test
 	void proprietaDeprecataAncoraLetta() {
-		assertEquals(true, risolvi(new MockEnvironment().withProperty(SendPendenzaToGpdProcessor.PROP_REINVIO_403_DEPRECATA, "true")));
+		assertTrue(risolvi(new MockEnvironment().withProperty(SendPendenzaToGpdProcessor.PROP_REINVIO_403_DEPRECATA, "true")));
 	}
 
 	@Test
@@ -34,6 +35,6 @@ class SendPendenzaToGpdProcessorPolicy403Test {
 		MockEnvironment env = new MockEnvironment()
 				.withProperty(SendPendenzaToGpdProcessor.PROP_REINVIO_403_DEPRECATA, "true")
 				.withProperty(SendPendenzaToGpdProcessor.PROP_SCARTA_403, "false");
-		assertEquals(false, risolvi(env));
+		assertFalse(risolvi(env));
 	}
 }

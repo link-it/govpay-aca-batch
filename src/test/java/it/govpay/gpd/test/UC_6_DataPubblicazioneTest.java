@@ -16,10 +16,9 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.stubbing.Answer;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.test.JobLauncherTestUtils;
+import org.springframework.batch.test.JobOperatorTestUtils;
 import org.springframework.batch.test.JobRepositoryTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,7 +61,7 @@ class UC_6_DataPubblicazioneTest extends UC_00_BaseTest {
 	GpdApiService gpdApiService;
 
 	@Autowired
-	private JobLauncherTestUtils jobLauncherTestUtils;
+	private JobOperatorTestUtils jobOperatorTestUtils;
 
 	@Autowired
 	private JobRepositoryTestUtils jobRepositoryTestUtils;
@@ -97,23 +96,13 @@ class UC_6_DataPubblicazioneTest extends UC_00_BaseTest {
 
 		Mockito.lenient()
 		.when(gpdApi.createPositionWithHttpInfo(any(), any(), any(), any()
-				)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModel>>() {
-					@Override
-					public ResponseEntity<PaymentPositionModel> answer(InvocationOnMock invocation) throws Throwable {
-						return PaymentPositionModelUtils.creaResponseCreatePaymentPositionModelOk(invocation);
-					}
-				});
+				)).thenAnswer(PaymentPositionModelUtils::creaResponseCreatePaymentPositionModelOk);
 
 		Mockito.lenient()
 		.when(gpdApi.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()
-				)).thenAnswer(new Answer<ResponseEntity<PaymentPositionModelBaseResponse>>() {
-					@Override
-					public ResponseEntity<PaymentPositionModelBaseResponse> answer(InvocationOnMock invocation) throws Throwable {
-						return PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID);
-					}
-				});
+				)).thenAnswer(invocation -> PaymentPositionModelUtils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
 
-		jobLauncherTestUtils.setJob(job);
+		jobOperatorTestUtils.setJob(job);
 	}
 
 	private VersamentoFullEntity creaVersamentoConDataUltimaModificaAca(OffsetDateTime dataUltimaModificaAca) {
@@ -129,7 +118,7 @@ class UC_6_DataPubblicazioneTest extends UC_00_BaseTest {
 
 			assertEquals(0, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			Mockito.verify(gpdApi, Mockito.never()).createPositionWithHttpInfo(any(), any(), any(), any());
@@ -144,7 +133,7 @@ class UC_6_DataPubblicazioneTest extends UC_00_BaseTest {
 		try {
 			VersamentoFullEntity versamento = this.creaVersamentoConDataUltimaModificaAca(OffsetDateTime.now().plusDays(1));
 
-			JobExecution jobExecution = jobLauncherTestUtils.launchJob();
+			JobExecution jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 			Mockito.verify(gpdApi, Mockito.never()).createPositionWithHttpInfo(any(), any(), any(), any());
 
@@ -155,7 +144,7 @@ class UC_6_DataPubblicazioneTest extends UC_00_BaseTest {
 
 			assertEquals(1, VersamentoUtils.countVersamentiDaSpedire(this.versamentoGpdRepository, this.numeroGiorni));
 
-			jobExecution = jobLauncherTestUtils.launchJob();
+			jobExecution = jobOperatorTestUtils.startJob();
 			assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
 
 			Mockito.verify(gpdApi, Mockito.times(1)).createPositionWithHttpInfo(any(), any(), any(), any());

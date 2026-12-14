@@ -16,7 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.test.JobLauncherTestUtils;
+import org.springframework.batch.test.JobOperatorTestUtils;
 import org.springframework.batch.test.JobRepositoryTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +47,7 @@ import com.zaxxer.hikari.HikariDataSource;
  *       ({@code spring_batch_job}).</li>
  * </ul>
  *
- * <p>Il job viene lanciato tramite {@link JobLauncherTestUtils} (come nelle
+ * <p>Il job viene lanciato tramite {@link JobOperatorTestUtils} (come nelle
  * altre {@code UC_*Test} del modulo) invece che tramite {@code ScheduledJobRunner}:
  * bypassa lo {@code @Scheduled} reale, evitando qualunque race con esso.
  * Il DB e' vuoto (nessun versamento creato): il reader non trova nulla da
@@ -80,7 +80,7 @@ class PrometheusScrapeIntegrationTest {
     private GpdApiService gpdApiService;
 
     @Autowired
-    private JobLauncherTestUtils jobLauncherTestUtils;
+    private JobOperatorTestUtils jobOperatorTestUtils;
 
     @Autowired
     private JobRepositoryTestUtils jobRepositoryTestUtils;
@@ -96,7 +96,7 @@ class PrometheusScrapeIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        jobLauncherTestUtils.setJob(job);
+        jobOperatorTestUtils.setJob(job);
     }
 
     @AfterEach
@@ -119,12 +119,13 @@ class PrometheusScrapeIntegrationTest {
         // Job "a vuoto": nessun versamento da spedire. Basta a far girare il
         // job (anche se termina senza item) e a produrre le metriche standard
         // spring_batch_job/step di Micrometer.
-        JobExecution execution = jobLauncherTestUtils.launchJob();
+        JobExecution execution = jobOperatorTestUtils.startJob();
         assertThat(execution.getExitStatus().getExitCode()).isEqualTo("COMPLETED");
 
         String scrape = get("/actuator/prometheus").body();
-        assertThat(scrape).contains("spring_batch_job_seconds_count");
-        assertThat(scrape).contains("spring_batch_job_name=\"gpdSenderJob\"");
+        assertThat(scrape)
+                .contains("spring_batch_job_seconds_count")
+                .contains("spring_batch_job_name=\"gpdSenderJob\"");
     }
 
     @Test
