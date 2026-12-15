@@ -1,13 +1,14 @@
 package it.govpay.gpd.collaudo;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HexFormat;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class Identificativi {
 
+	private static final SecureRandom CASUALE = new SecureRandom();
 	private static final DateTimeFormatter DATA_ORA = DateTimeFormatter.ofPattern("yyMMddHHmmss");
 
 	private final String prefisso;
@@ -21,7 +22,7 @@ public class Identificativi {
 
 	public String iupd() {
 		byte[] casuale = new byte[3];
-		ThreadLocalRandom.current().nextBytes(casuale);
+		CASUALE.nextBytes(casuale);
 		return prefisso + "-" + LocalDateTime.now().format(DATA_ORA) + "-" + HexFormat.of().formatHex(casuale);
 	}
 

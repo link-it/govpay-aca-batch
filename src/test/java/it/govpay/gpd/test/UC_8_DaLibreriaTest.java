@@ -295,7 +295,7 @@ class UC_8_DaLibreriaTest {
 		ArgumentCaptor<Boolean> toPublish = ArgumentCaptor.forClass(Boolean.class);
 		verify(gpdApiV3, times(2)).updatePositionWithHttpInfo(any(), any(), payload.capture(), toPublish.capture(),
 				any());
-		assertEquals(List.of(false, true), toPublish.getAllValues());
+		assertEquals(List.of(Boolean.FALSE, Boolean.TRUE), toPublish.getAllValues());
 		assertEquals(List.of(nav(1), nav(2)), nav(payload.getAllValues().get(0)));
 		assertEquals(List.of(nav(1)), nav(payload.getAllValues().get(1)));
 		assertComunicata();

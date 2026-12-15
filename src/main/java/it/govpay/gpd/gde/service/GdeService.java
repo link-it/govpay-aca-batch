@@ -243,7 +243,7 @@ public class GdeService extends AbstractGdeService {
 	public void salvaCreatePositionOk(PaymentPositionModelV3 request, String xRequestId,
 			OffsetDateTime dataStart, OffsetDateTime dataEnd, PosizioneDebitoriaGpdEntity posizioneDebitoriaGpdEntity, ResponseEntity<PaymentPositionModelV3> response) {
 		String basePath = getGpdBasePathV3(posizioneDebitoriaGpdEntity);
-		String url = GdeUtils.creaUrlCreatePosition(posizioneDebitoriaGpdEntity.getCodDominio(), basePath, Costanti.ORGANIZATIONS_DEBT_POSITIONS, true);
+		String url = GdeUtils.creaUrlCreatePosition(posizioneDebitoriaGpdEntity.getCodDominio(), basePath, Costanti.ORGANIZATIONS_DEBT_POSITIONS, Boolean.TRUE);
 		NuovoEvento nuovoEvento = this.creaEventoOK(posizioneDebitoriaGpdEntity, Costanti.CREATE_POSITION, xRequestId, dataStart, dataEnd);
 
 		this.salvaInvio(nuovoEvento, dataEnd, url, xRequestId, request, response, null);
@@ -252,7 +252,7 @@ public class GdeService extends AbstractGdeService {
 	public void salvaCreatePositionKo(PaymentPositionModelV3 request, String xRequestId,
 			OffsetDateTime dataStart, OffsetDateTime dataEnd, PosizioneDebitoriaGpdEntity posizioneDebitoriaGpdEntity, ResponseEntity<PaymentPositionModelV3> response, RestClientException e) {
 		String basePath = getGpdBasePathV3(posizioneDebitoriaGpdEntity);
-		String url = GdeUtils.creaUrlCreatePosition(posizioneDebitoriaGpdEntity.getCodDominio(), basePath, Costanti.ORGANIZATIONS_DEBT_POSITIONS, true);
+		String url = GdeUtils.creaUrlCreatePosition(posizioneDebitoriaGpdEntity.getCodDominio(), basePath, Costanti.ORGANIZATIONS_DEBT_POSITIONS, Boolean.TRUE);
 		NuovoEvento nuovoEvento = this.creaEventoKO(posizioneDebitoriaGpdEntity, Costanti.CREATE_POSITION, xRequestId, dataStart, dataEnd, response, e);
 
 		this.salvaInvio(nuovoEvento, dataEnd, url, xRequestId, request, response, e);

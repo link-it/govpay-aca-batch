@@ -196,7 +196,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 
 		try {
 			ResponseEntity<PaymentPositionModelV3> responseEntity = this.gpdApiService.getGpdApiV3(item.getCodDominio()).createPositionWithHttpInfo(
-					item.getCodDominio(), paymentPositionModel, true, xRequestId);
+					item.getCodDominio(), paymentPositionModel, Boolean.TRUE, xRequestId);
 			HttpStatusCode statusCode = responseEntity.getStatusCode();
 
 			logger.info("Caricamento Posizione debitoria [IdA2A:{}, CodDocumento:{}] sul GPD completato con esito [{}].",
@@ -389,7 +389,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		ResponseEntity<PaymentPositionModelV3> responseEntity = null;
 		try {
 			responseEntity = this.gpdApiService.getGpdApiV3(item.getCodDominio()).updatePositionWithHttpInfo(
-					item.getCodDominio(), Utils.generaIupdPosizione(item), paymentPositionModel, false, xRequestId);
+					item.getCodDominio(), Utils.generaIupdPosizione(item), paymentPositionModel, Boolean.FALSE, xRequestId);
 
 			logger.info("Ritiro Posizione debitoria [IdA2A:{}, CodDocumento:{}] dal GPD completato con esito [{}].",
 					item.getCodApplicazione(), item.getCodDocumento(), responseEntity.getStatusCode().value());

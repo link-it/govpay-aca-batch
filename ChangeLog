@@ -18,6 +18,13 @@
 	gia' presente in UC_00_BaseTest, @MockitoBean di GpdApiService sulla
 	classe in PrometheusScrapeIntegrationTest, SecureRandom in VersamentoUtils.
 
+	* [Qualita'] Stesse correzioni nel codice della 3.11.x: Boolean.TRUE/FALSE
+	per toPublish in GdeService (v3) e SendPosizioneDebitoriaToGpdProcessor,
+	liste dimensionate e getBytes UTF-8 in PosizioneDebitoriaGpdMapper; nei
+	test Boolean.TRUE/FALSE in UC_6 e UC_8, tolti da UC_6 i repository gia'
+	presenti in UC_00_BaseTest, metodi di accesso per l'enum di UC_7,
+	SecureRandom in collaudo/Identificativi.
+
 2026-12-14  Giuliano Pintori <pintori@link.it>
 
 	* [Test] Classi anonime Answer dei mock sostituite da lambda, o da

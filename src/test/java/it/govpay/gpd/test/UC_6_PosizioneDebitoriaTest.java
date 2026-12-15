@@ -58,7 +58,6 @@ import it.govpay.gpd.client.v3.beans.PaymentPositionModelResponseV3.StatusEnum;
 import it.govpay.gpd.client.v3.beans.PaymentPositionModelV3;
 import it.govpay.gpd.entity.VersamentoGpdEntity.StatoVersamento;
 import it.govpay.gpd.repository.DocumentoRepository;
-import it.govpay.gpd.repository.VersamentoRepository;
 import it.govpay.gpd.service.GpdApiService;
 import it.govpay.gpd.test.entity.DocumentoFullEntity;
 import it.govpay.gpd.test.entity.OpzionePagamentoFullEntity;
@@ -70,7 +69,6 @@ import it.govpay.gpd.test.repository.DocumentoFullRepository;
 import it.govpay.gpd.test.repository.OpzionePagamentoFullRepository;
 import it.govpay.gpd.test.repository.DebitoreFullRepository;
 import it.govpay.gpd.test.repository.PdDebitoreFullRepository;
-import it.govpay.gpd.test.repository.VersamentoFullRepository;
 import it.govpay.gpd.test.utils.PaymentPositionModelV3Utils;
 import it.govpay.gpd.test.utils.PosizioneDebitoriaUtils;
 import it.govpay.gpd.test.utils.VersamentoUtils;
@@ -118,13 +116,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 	private PdDebitoreFullRepository pdDebitoreFullRepository;
 
 	@Autowired
-	private VersamentoFullRepository versamentoFullRepository;
-
-	@Autowired
 	private DocumentoRepository documentoRepository;
-
-	@Autowired
-	private VersamentoRepository versamentoRepository;
 
 	DebtPositionsApiInstallmentsAndPaymentOptionsManagerApi gpdApiV3;
 	DebtPositionActionsApiApi gpdActionsApiV3;
@@ -434,7 +426,7 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 		verify(gpdApiV3, times(2)).updatePositionWithHttpInfo(any(), any(), modelCaptor.capture(), toPublishCaptor.capture(), any());
 
 		// prima il ritiro (DRAFT) con il payload completo, poi la ripubblicazione
-		assertEquals(List.of(false, true), toPublishCaptor.getAllValues());
+		assertEquals(List.of(Boolean.FALSE, Boolean.TRUE), toPublishCaptor.getAllValues());
 		assertEquals(2, modelCaptor.getAllValues().get(0).getPaymentOption().size());
 		List<PaymentOptionModelV3> opzioniRipubblicate = modelCaptor.getAllValues().get(1).getPaymentOption();
 		assertEquals(1, opzioniRipubblicate.size());
