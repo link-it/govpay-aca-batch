@@ -8,13 +8,9 @@ import java.time.OffsetDateTime;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-
-import org.springframework.beans.factory.annotation.Qualifier;
-import tools.jackson.databind.ObjectMapper;
 
 import it.govpay.gpd.Application;
 import it.govpay.gpd.test.entity.VersamentoFullEntity;
@@ -25,10 +21,6 @@ import it.govpay.gpd.utils.IuvUtils;
 @DisplayName("Test IUV Utils")
 @ActiveProfiles("test")
 class IuvTest extends UC_00_BaseTest {
-
-	@Autowired
-	@Qualifier("gpdObjectMapper")
-	ObjectMapper objectMapper;
 
 	@Test
 	void TC_01_IuvUtils_checkISO11640() {

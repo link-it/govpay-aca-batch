@@ -1,5 +1,6 @@
 package it.govpay.gpd.gde.utils;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
@@ -34,7 +35,7 @@ public class GdeUtils {
 		DettaglioRisposta parametriRisposta = nuovoEvento.getParametriRisposta();
 
 		if(request != null && parametriRichiesta != null) {
-			parametriRichiesta.setPayload(Base64.getEncoder().encodeToString(writeValueAsString(objectMapper, request).getBytes()));
+			parametriRichiesta.setPayload(Base64.getEncoder().encodeToString(writeValueAsString(objectMapper, request).getBytes(StandardCharsets.UTF_8)));
 		}
 
 		if(parametriRisposta != null) {
@@ -42,10 +43,10 @@ public class GdeUtils {
 				if (e instanceof HttpStatusCodeException httpStatusCodeException) {
 					parametriRisposta.setPayload(Base64.getEncoder().encodeToString(httpStatusCodeException.getResponseBodyAsByteArray()));
 				} else {
-					parametriRisposta.setPayload(Base64.getEncoder().encodeToString(e.getMessage().getBytes()));
+					parametriRisposta.setPayload(Base64.getEncoder().encodeToString(e.getMessage().getBytes(StandardCharsets.UTF_8)));
 				}
 			} else if(response != null) {
-				parametriRisposta.setPayload(Base64.getEncoder().encodeToString(writeValueAsString(objectMapper, response.getBody()).getBytes()));
+				parametriRisposta.setPayload(Base64.getEncoder().encodeToString(writeValueAsString(objectMapper, response.getBody()).getBytes(StandardCharsets.UTF_8)));
 			} 
 		}
 	}
@@ -101,10 +102,10 @@ public class GdeUtils {
 			StringBuilder sb = new StringBuilder();
 			for (Entry<String, String> queryParam : queryParams.entrySet()) {
 				if(!sb.isEmpty()) {
-					sb.append("&");
+					sb.append('&');
 				}
 
-				sb.append(queryParam.getKey()).append("=").append(queryParam.getValue());
+				sb.append(queryParam.getKey()).append('=').append(queryParam.getValue());
 			}
 
 			if(url.contains("?")) {
