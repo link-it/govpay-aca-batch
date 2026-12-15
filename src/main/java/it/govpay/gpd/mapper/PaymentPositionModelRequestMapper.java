@@ -2,6 +2,7 @@ package it.govpay.gpd.mapper;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -176,9 +177,9 @@ public abstract class PaymentPositionModelRequestMapper {
 
 	@Named("mapTransfer")
 	public List<TransferModel> mapTransfer(VersamentoGpdEntity versamentoGpdEntity) throws IOException {
-		List<TransferModel> list = new ArrayList<>();
-
 		List<SingoloVersamentoGpdEntity> singoliVersamenti = this.singoloVersamentoGpdRepository.findAll(SingoloVersamentoFilters.byVersamentoId(versamentoGpdEntity.getId()));
+
+		List<TransferModel> list = new ArrayList<>(singoliVersamenti.size());
 
 		for (SingoloVersamentoGpdEntity singoloVersamento : singoliVersamenti) {
 			list.add(singoloVersamentoGpdToTransferModel(singoloVersamento, versamentoGpdEntity));
@@ -315,7 +316,7 @@ public abstract class PaymentPositionModelRequestMapper {
 	public List<TransferMetadataModel> getTransferMetadata(String metadataString) throws IOException {
 		Metadata metadata;
 		try {
-			metadata = this.objectMapper.readValue(metadataString.getBytes(), Metadata.class);
+			metadata = this.objectMapper.readValue(metadataString.getBytes(StandardCharsets.UTF_8), Metadata.class);
 		} catch (JacksonException e) {
 			// In Jackson 3 gli errori di (de)serializzazione sono unchecked: li riporto a
 			// IOException per preservare la gestione esistente nel processor.
@@ -325,7 +326,7 @@ public abstract class PaymentPositionModelRequestMapper {
 		if(metadata != null) {
 			List<MapEntry> value = metadata.getValue();
 			if(value != null ) {
-				List<TransferMetadataModel> toReturn = new ArrayList<>();
+				List<TransferMetadataModel> toReturn = new ArrayList<>(value.size());
 
 				for (MapEntry mapEntry : value) {
 					TransferMetadataModel transferMetadataModel = new TransferMetadataModel();

@@ -89,6 +89,14 @@ class UC_7_NomeUfficioTest extends UC_00_BaseTest {
 			this.id = id;
 			this.nomeUfficioAtteso = nomeUfficioAtteso;
 		}
+
+		Long id() {
+			return id;
+		}
+
+		String nomeUfficioAtteso() {
+			return nomeUfficioAtteso;
+		}
 	}
 
 	@MockitoBean
@@ -167,7 +175,7 @@ class UC_7_NomeUfficioTest extends UC_00_BaseTest {
 	@DisplayName("Legacy, invio: nome dell'ufficio secondo l'unita' operativa della pendenza")
 	void UC_7_01_LegacyInvio(UnitaOperativa unitaOperativa) throws Exception {
 		VersamentoFullEntity versamento = creaVersamentoNonEseguitoDefinito();
-		versamento.setIdUo(unitaOperativa.id);
+		versamento.setIdUo(unitaOperativa.id());
 		versamentoFullRepository.save(versamento);
 
 		Mockito.lenient().when(gpdApiLegacy.createPositionWithHttpInfo(any(), any(), any(), any()))
@@ -180,7 +188,7 @@ class UC_7_NomeUfficioTest extends UC_00_BaseTest {
 
 		ArgumentCaptor<PaymentPositionModel> payload = ArgumentCaptor.forClass(PaymentPositionModel.class);
 		verify(gpdApiLegacy).createPositionWithHttpInfo(any(), payload.capture(), any(), any());
-		assertEquals(unitaOperativa.nomeUfficioAtteso, payload.getValue().getOfficeName());
+		assertEquals(unitaOperativa.nomeUfficioAtteso(), payload.getValue().getOfficeName());
 	}
 
 	@ParameterizedTest(name = "{0}")
@@ -188,7 +196,7 @@ class UC_7_NomeUfficioTest extends UC_00_BaseTest {
 	@DisplayName("Legacy, ritiro: nome dell'ufficio secondo l'unita' operativa della pendenza")
 	void UC_7_02_LegacyRitiro(UnitaOperativa unitaOperativa) throws Exception {
 		VersamentoFullEntity versamento = creaVersamentoNonEseguitoDefinito();
-		versamento.setIdUo(unitaOperativa.id);
+		versamento.setIdUo(unitaOperativa.id());
 		versamento.setStatoVersamento(StatoVersamento.ANNULLATO);
 		versamento.setDataUltimaComunicazioneAca(versamento.getDataUltimaModificaAca().minusMinutes(1));
 		versamentoFullRepository.save(versamento);
@@ -200,7 +208,7 @@ class UC_7_NomeUfficioTest extends UC_00_BaseTest {
 
 		ArgumentCaptor<PaymentPositionModel> payload = ArgumentCaptor.forClass(PaymentPositionModel.class);
 		verify(gpdApiLegacy).updatePositionWithHttpInfo(any(), any(), payload.capture(), any(), eq(false));
-		assertEquals(unitaOperativa.nomeUfficioAtteso, payload.getValue().getOfficeName());
+		assertEquals(unitaOperativa.nomeUfficioAtteso(), payload.getValue().getOfficeName());
 	}
 
 	@ParameterizedTest(name = "{0}")
@@ -219,7 +227,7 @@ class UC_7_NomeUfficioTest extends UC_00_BaseTest {
 
 		ArgumentCaptor<PaymentPositionModelV3> payload = ArgumentCaptor.forClass(PaymentPositionModelV3.class);
 		verify(gpdApiV3).createPositionWithHttpInfo(any(), payload.capture(), any(), any());
-		assertEquals(unitaOperativa.nomeUfficioAtteso, payload.getValue().getOfficeName());
+		assertEquals(unitaOperativa.nomeUfficioAtteso(), payload.getValue().getOfficeName());
 	}
 
 	@ParameterizedTest(name = "{0}")
@@ -236,14 +244,14 @@ class UC_7_NomeUfficioTest extends UC_00_BaseTest {
 
 		ArgumentCaptor<PaymentPositionModelV3> payload = ArgumentCaptor.forClass(PaymentPositionModelV3.class);
 		verify(gpdApiV3).updatePositionWithHttpInfo(any(), any(), payload.capture(), eq(false), any());
-		assertEquals(unitaOperativa.nomeUfficioAtteso, payload.getValue().getOfficeName());
+		assertEquals(unitaOperativa.nomeUfficioAtteso(), payload.getValue().getOfficeName());
 	}
 
 	private void creaPosizione(UnitaOperativa unitaOperativa, StatoOpzionePagamento statoOpzione,
 			StatoVersamento statoRata, OffsetDateTime dataUltimaComunicazioneAca) {
 		DocumentoFullEntity documento = PosizioneDebitoriaUtils.creaDocumento(documentoFullRepository,
 				applicazioneRepository, dominioRepository, "DOC-UO", dataUltimaComunicazioneAca);
-		documento.setIdUnitaOperativa(unitaOperativa.id);
+		documento.setIdUnitaOperativa(unitaOperativa.id());
 		documentoFullRepository.save(documento);
 
 		PdDebitoreFullEntity debitore = PosizioneDebitoriaUtils.creaDebitore(debitoreFullRepository,

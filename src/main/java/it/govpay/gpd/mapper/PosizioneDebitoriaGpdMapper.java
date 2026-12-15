@@ -2,6 +2,7 @@ package it.govpay.gpd.mapper;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -202,7 +203,7 @@ public abstract class PosizioneDebitoriaGpdMapper {
 
 		boolean pianoRateale = opzione.getTipologia() == TipologiaOpzionePagamento.PIANO_RATEALE;
 
-		List<InstallmentModel> installments = new ArrayList<>();
+		List<InstallmentModel> installments = new ArrayList<>(rate.size());
 		for (PendenzaGpdEntity rata : rate) {
 			installments.add(pendenzaGpdToInstallmentModel(rata, opzione, posizione, pianoRateale));
 		}
@@ -253,7 +254,7 @@ public abstract class PosizioneDebitoriaGpdMapper {
 
 		List<SingoloVersamentoGpdEntity> singoliVersamenti = this.singoloVersamentoGpdRepository
 				.findAll(SingoloVersamentoFilters.byVersamentoId(rata.getId()));
-		List<TransferModel> transfer = new ArrayList<>();
+		List<TransferModel> transfer = new ArrayList<>(singoliVersamenti.size());
 		for (SingoloVersamentoGpdEntity singoloVersamento : singoliVersamenti) {
 			transfer.add(singoloVersamentoGpdToTransferModel(singoloVersamento, rata, posizione));
 		}
@@ -360,7 +361,7 @@ public abstract class PosizioneDebitoriaGpdMapper {
 	public Set<TransferMetadataModel> getTransferMetadata(String metadataString) throws IOException {
 		Metadata metadata;
 		try {
-			metadata = this.objectMapper.readValue(metadataString.getBytes(), Metadata.class);
+			metadata = this.objectMapper.readValue(metadataString.getBytes(StandardCharsets.UTF_8), Metadata.class);
 		} catch (JacksonException e) {
 			throw new IOException(e);
 		}

@@ -163,8 +163,8 @@ public interface EventoGdpMapper {
 				sb.append(problem.getTitle());
 			}
 			if (problem.getStatus() != null) {
-				if (!sb.isEmpty()) sb.append(" ");
-				sb.append("(").append(problem.getStatus()).append(")");
+				if (!sb.isEmpty()) sb.append(' ');
+				sb.append('(').append(problem.getStatus()).append(')');
 			}
 			if (problem.getDetail() != null) {
 				if (!sb.isEmpty()) sb.append(": ");
