@@ -130,7 +130,7 @@ public class Utils {
 			sb.append(iuv);
 		}
 		
-		sb.append("/");
+		sb.append('/');
 		sb.append(nFormatter.format(BigDecimal.valueOf(importoTotale)));
 		if(StringUtils.isNotEmpty(descrizioneCausaleRPT)) {
 			sb.append("/TXT/").append(descrizioneCausaleRPT);

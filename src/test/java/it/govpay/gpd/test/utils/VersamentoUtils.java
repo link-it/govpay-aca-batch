@@ -3,7 +3,7 @@ package it.govpay.gpd.test.utils;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
+import java.security.SecureRandom;
 
 import org.springframework.data.jpa.domain.Specification;
 
@@ -365,7 +365,7 @@ public class VersamentoUtils {
 	}
 
 	public static String generaNumeroAvviso() {
-        Random random = new Random();
+        SecureRandom random = new SecureRandom();
         StringBuilder stringBuilder = new StringBuilder();
 
         // Iniziamo con un numero casuale tra 0 e 3

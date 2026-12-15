@@ -69,15 +69,14 @@ import com.zaxxer.hikari.HikariDataSource;
         "management.metrics.tags.application=govpay-aca-batch",
         "it.govpay.gpd.batch.clusterId=" + PrometheusScrapeIntegrationTest.NODO
 })
+// GpdApiService sostituito da un mock: il test non chiama il GPD
+@MockitoBean(types = GpdApiService.class)
 class PrometheusScrapeIntegrationTest {
 
     static final String NODO = "nodo-test";
 
     @LocalServerPort
     private int serverPort;
-
-    @MockitoBean
-    private GpdApiService gpdApiService;
 
     @Autowired
     private JobOperatorTestUtils jobOperatorTestUtils;
