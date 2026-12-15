@@ -141,7 +141,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 
 		try {
 			ResponseEntity<PaymentPositionModel> responseEntity = this.gpdApiService.getGpdApi(item.getCodDominio()).createPositionWithHttpInfo(
-					item.getCodDominio(), paymentPositionModel, xRequestId, true);
+					item.getCodDominio(), paymentPositionModel, xRequestId, Boolean.TRUE);
 			HttpStatusCode statusCode = responseEntity.getStatusCode();
 
 			logger.info("Caricamento Pendenza [IdA2A:{}, ID:{}] sul GPD completato con esito [{}].",
@@ -389,7 +389,7 @@ public class SendPendenzaToGpdProcessor implements ItemProcessor<VersamentoGpdEn
 
 			if(responseEntity.getStatusCode().is2xxSuccessful()) {
 				PaymentPositionModelBaseResponse paymentPositionModelBaseResponse = responseEntity.getBody();
-				StatusEnum status = paymentPositionModelBaseResponse != null ? paymentPositionModelBaseResponse.getStatus() : null;
+				String status = paymentPositionModelBaseResponse != null ? String.valueOf(paymentPositionModelBaseResponse.getStatus()) : null;
 				logger.info("Pendenza [IdA2A:{}, ID:{}] stato [{}].", item.getCodApplicazione(), item.getCodVersamentoEnte(), status);
 				// salvataggio evento invio ok
 				this.gdeService.salvaGetPositionOk(xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity);
