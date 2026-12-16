@@ -1,5 +1,8 @@
 2026-12-16  Giuliano Pintori <pintori@link.it>
 
+	* [Release] Avanzata la versione del progetto da 2.0.4 a 2.0.5-SNAPSHOT
+	per lo sviluppo successivo al rilascio della 2.0.4.
+
 	* [Release] Avanzata la versione del progetto da 2.0.4-SNAPSHOT a 2.0.4
 	(pom.xml, ChangeLog, RELEASE_NOTES.md).
 
