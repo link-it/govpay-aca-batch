@@ -1,4 +1,32 @@
+2026-12-16  Giuliano Pintori <pintori@link.it>
+
+	* [Release] Avanzata la versione del progetto da 2.0.4-SNAPSHOT a 2.0.4
+	(pom.xml, ChangeLog, RELEASE_NOTES.md).
+
+2026-12-15  Giuliano Pintori <pintori@link.it>
+
+	* [Qualita'] Corrette le segnalazioni SpotBugs/fb-contrib di gravita'
+	media:
+	- getBytes con StandardCharsets.UTF_8 esplicito in GdeUtils e
+	PaymentPositionModelRequestMapper (la codifica predefinita di Java 21
+	e' gia' UTF-8, il comportamento non cambia);
+	- StringBuilder.append con char al posto di stringhe di un carattere
+	(EventoGdpMapper, GdeUtils, Utils);
+	- Boolean.TRUE al posto della costante true passata a parametri Boolean
+	(GdeService, SendPendenzaToGpdProcessor);
+	- liste dimensionate in anticipo in PaymentPositionModelRequestMapper;
+	- stato della posizione nel log di getPosition come stringa, senza
+	assegnare null a una variabile enum.
+
+	* [Test] Corrette le segnalazioni SpotBugs/fb-contrib dei test:
+	Boolean.TRUE/FALSE in BatchControllerTest, tolto da IuvTest l'ObjectMapper
+	gia' presente in UC_00_BaseTest, @MockitoBean di GpdApiService sulla
+	classe in PrometheusScrapeIntegrationTest, SecureRandom in VersamentoUtils.
+
 2026-12-14  Giuliano Pintori <pintori@link.it>
+
+	* [Release] Avanzata la versione del progetto da 2.0.3 a 2.0.4-SNAPSHOT
+	per lo sviluppo successivo al rilascio della 2.0.3.
 
 	* [Release] Avanzata la versione del progetto da 2.0.3-SNAPSHOT a 2.0.3
 	(pom.xml, ChangeLog, RELEASE_NOTES.md).

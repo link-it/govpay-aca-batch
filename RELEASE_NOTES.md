@@ -1,5 +1,26 @@
 # Release Notes
 
+## 2.0.4 — 2026-12-16
+
+Release **di manutenzione** della linea 2.0, per GovPay 3.10.0 o successivo: corregge le segnalazioni SpotBugs/fb-contrib di gravità media. Il comportamento del batch non cambia; nessuna modifica di configurazione, database o Docker.
+
+### Correzioni — qualità del codice (#98)
+- Payload degli eventi del GDE e metadati dei transfer convertiti in byte con `StandardCharsets.UTF_8` esplicito (`GdeUtils`, `PaymentPositionModelRequestMapper`). Con Java 21 la codifica predefinita è già UTF-8: il risultato è lo stesso, ma non dipende più dalla JVM.
+- `StringBuilder.append` con `char` al posto di stringhe di un carattere (`EventoGdpMapper`, `GdeUtils`, `Utils`).
+- `Boolean.TRUE` al posto della costante `true` per i parametri `Boolean` (`GdeService`, `SendPendenzaToGpdProcessor`).
+- Liste dei transfer e dei metadati dimensionate in anticipo.
+- Nel log della lettura di una posizione lo stato è scritto come stringa, senza assegnare `null` a una variabile enum: il testo del log non cambia.
+
+### Correzioni — test (#98)
+- `Boolean.TRUE/FALSE` nei mock di `BatchControllerTest`; tolto da `IuvTest` l'`ObjectMapper` già iniettato dalla classe base; `@MockitoBean` di `GpdApiService` sulla classe in `PrometheusScrapeIntegrationTest`; `SecureRandom` per i numeri avviso di prova.
+
+### Compatibilita'
+- Invariati: `govpay-bom` 2.0.6, `govpay-common` 2.0.5, Java 21, Spring Boot 4.
+- Richiede GovPay 3.10.0 o successivo, come la 2.0.3. Si aggiorna dalla 2.0.3 sostituendo jar o immagine, senza altri passi.
+
+### Test
+Suite completa verde: **137 test**, 0 falliti.
+
 ## 2.0.3 — 2026-12-14
 
 Release **di manutenzione** della linea 2.0, per GovPay 3.10.0 o successivo: qualità dei test e della pipeline. Nessuna modifica al codice del batch, alla configurazione, al database o a Docker.

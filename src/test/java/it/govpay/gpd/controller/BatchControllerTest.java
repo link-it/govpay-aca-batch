@@ -140,7 +140,7 @@ class BatchControllerTest {
         when(jobConcurrencyService.getCurrentRunningJobExecution(Costanti.SEND_PENDENZE_GPD_JOBNAME))
                 .thenReturn(runningExecution);
         when(jobConcurrencyService.isJobExecutionStale(runningExecution))
-                .thenReturn(false);
+                .thenReturn(Boolean.FALSE);
         when(jobConcurrencyService.getClusterIdFromExecution(runningExecution))
                 .thenReturn("OtherCluster");
 
@@ -161,9 +161,9 @@ class BatchControllerTest {
         when(jobConcurrencyService.getCurrentRunningJobExecution(Costanti.SEND_PENDENZE_GPD_JOBNAME))
                 .thenReturn(staleExecution);
         when(jobConcurrencyService.isJobExecutionStale(staleExecution))
-                .thenReturn(true);
+                .thenReturn(Boolean.TRUE);
         when(jobConcurrencyService.abandonStaleJobExecution(staleExecution))
-                .thenReturn(true);
+                .thenReturn(Boolean.TRUE);
 
         JobExecution mockExecution = createJobExecution(CLUSTER_ID, BatchStatus.COMPLETED);
         when(jobExecutionHelper.runJob(pendenzaSenderJob, Costanti.SEND_PENDENZE_GPD_JOBNAME, TriggerType.MANUAL))
@@ -181,9 +181,9 @@ class BatchControllerTest {
         when(jobConcurrencyService.getCurrentRunningJobExecution(Costanti.SEND_PENDENZE_GPD_JOBNAME))
                 .thenReturn(staleExecution);
         when(jobConcurrencyService.isJobExecutionStale(staleExecution))
-                .thenReturn(true);
+                .thenReturn(Boolean.TRUE);
         when(jobConcurrencyService.abandonStaleJobExecution(staleExecution))
-                .thenReturn(false);
+                .thenReturn(Boolean.FALSE);
 
         ResponseEntity<Object> response = batchController.eseguiJobEndpoint(false);
 
@@ -201,7 +201,7 @@ class BatchControllerTest {
         when(jobConcurrencyService.getCurrentRunningJobExecution(Costanti.SEND_PENDENZE_GPD_JOBNAME))
                 .thenReturn(runningExecution);
         when(jobConcurrencyService.forceAbandonJobExecution(eq(runningExecution), anyString()))
-                .thenReturn(true);
+                .thenReturn(Boolean.TRUE);
 
         JobExecution mockExecution = createJobExecution(CLUSTER_ID, BatchStatus.COMPLETED);
         when(jobExecutionHelper.runJob(pendenzaSenderJob, Costanti.SEND_PENDENZE_GPD_JOBNAME, TriggerType.MANUAL))
@@ -221,7 +221,7 @@ class BatchControllerTest {
         when(jobConcurrencyService.getCurrentRunningJobExecution(Costanti.SEND_PENDENZE_GPD_JOBNAME))
                 .thenReturn(runningExecution);
         when(jobConcurrencyService.forceAbandonJobExecution(eq(runningExecution), anyString()))
-                .thenReturn(false);
+                .thenReturn(Boolean.FALSE);
 
         ResponseEntity<Object> response = batchController.eseguiJobEndpoint(true);
 
@@ -387,7 +387,7 @@ class BatchControllerTest {
 
     @Test
     void whenGetNextExecution_andCronMode_thenReturnsCronInfo() {
-        when(environment.matchesProfiles("cron")).thenReturn(true);
+        when(environment.matchesProfiles("cron")).thenReturn(Boolean.TRUE);
 
         ResponseEntity<NextExecutionInfo> response = batchController.getNextExecutionEndpoint();
 
@@ -400,7 +400,7 @@ class BatchControllerTest {
 
     @Test
     void whenGetNextExecution_andSchedulerMode_andNoExecutions_thenReturnsImmediateExecution() {
-        when(environment.matchesProfiles("cron")).thenReturn(false);
+        when(environment.matchesProfiles("cron")).thenReturn(Boolean.FALSE);
         when(jobRepository.getJobInstances(Costanti.SEND_PENDENZE_GPD_JOBNAME, 0, 5))
                 .thenReturn(Collections.emptyList());
 
@@ -420,7 +420,7 @@ class BatchControllerTest {
         JobExecution completedExecution = createJobExecution(CLUSTER_ID, BatchStatus.COMPLETED);
         completedExecution.setEndTime(LocalDateTime.now().minusMinutes(5));
 
-        when(environment.matchesProfiles("cron")).thenReturn(false);
+        when(environment.matchesProfiles("cron")).thenReturn(Boolean.FALSE);
         when(jobRepository.getJobInstances(Costanti.SEND_PENDENZE_GPD_JOBNAME, 0, 5))
                 .thenReturn(List.of(jobInstance));
         when(jobRepository.getJobExecutions(jobInstance))
@@ -444,7 +444,7 @@ class BatchControllerTest {
 
         JobExecution runningExecution = createJobExecution(CLUSTER_ID, BatchStatus.STARTED);
 
-        when(environment.matchesProfiles("cron")).thenReturn(false);
+        when(environment.matchesProfiles("cron")).thenReturn(Boolean.FALSE);
         when(jobRepository.getJobInstances(Costanti.SEND_PENDENZE_GPD_JOBNAME, 0, 5))
                 .thenReturn(List.of(jobInstance));
         when(jobRepository.getJobExecutions(jobInstance))
