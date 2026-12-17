@@ -14,11 +14,11 @@ Batch Spring Boot che alimenta l'Archivio Centralizzato Avvisi (ACA) di pagoPA: 
 
 ## Sommario
 
-Il batch esegue un job Spring Batch, `pendenzaSenderJob`, sul database di GovPay:
+Il batch esegue un job Spring Batch, `gpdSenderJob`, sul database di GovPay:
 
 | Job | Default | Cosa fa |
 |-----|---------|---------|
-| `pendenzaSenderJob` | attivo, ogni 10 minuti | Individua le pendenze `NON_ESEGUITO` o `ANNULLATO` modificate negli ultimi `it.govpay.gpd.batch.dbreader.sogliaTemporaleRicercaPendenze.numeroGiorni` giorni e non ancora comunicate all'ACA dopo l'ultima modifica, e le invia al GPD: crea e pubblica le posizioni nuove, aggiorna quelle già inviate, riporta in `DRAFT` quelle annullate |
+| `gpdSenderJob` | attivo, ogni 10 minuti | Individua le pendenze `NON_ESEGUITO` o `ANNULLATO` modificate negli ultimi `it.govpay.gpd.batch.dbreader.sogliaTemporaleRicercaPendenze.numeroGiorni` giorni e non ancora comunicate all'ACA dopo l'ultima modifica, e le invia al GPD: crea e pubblica le posizioni nuove, aggiorna quelle già inviate, riporta in `DRAFT` quelle annullate |
 
 L'endpoint del GPD e le credenziali si ricavano dal connettore ACA dell'intermediario del dominio, configurato in GovPay (campo `cod_connettore_aca` della tabella `intermediari`, connettore nella tabella `connettori`). Le chiamate al GPD sono registrate nel Giornale degli Eventi.
 
@@ -165,10 +165,10 @@ I driver JDBC **non sono inclusi** nel fat jar e vanno forniti a runtime. Creare
 
 | Database   | Driver |
 |------------|--------|
-| PostgreSQL | [postgresql-42.7.14.jar](https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.14/postgresql-42.7.14.jar) |
+| PostgreSQL | [postgresql-42.7.15.jar](https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar) |
 | MySQL / MariaDB | [mysql-connector-j-26.10.0.jar](https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/26.10.0/mysql-connector-j-26.10.0.jar) |
-| Oracle     | [ojdbc11-23.26.3.0.0.jar](https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc11/23.26.3.0.0/ojdbc11-23.26.3.0.0.jar) |
-| SQL Server | [mssql-jdbc-13.6.1.jre11.jar](https://repo1.maven.org/maven2/com/microsoft/sqlserver/mssql-jdbc/13.6.1.jre11/mssql-jdbc-13.6.1.jre11.jar) |
+| Oracle     | [ojdbc11-23.26.4.0.0.jar](https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc11/23.26.4.0.0/ojdbc11-23.26.4.0.0.jar) |
+| SQL Server | [mssql-jdbc-13.6.3.jre11.jar](https://repo1.maven.org/maven2/com/microsoft/sqlserver/mssql-jdbc/13.6.3.jre11/mssql-jdbc-13.6.3.jre11.jar) |
 | H2         | [h2-2.5.252.jar](https://repo1.maven.org/maven2/com/h2database/h2/2.5.252/h2-2.5.252.jar) |
 
 ### Schema del database
@@ -205,7 +205,7 @@ Modalità di esecuzione:
 | Modalità | Come si attiva | Comportamento |
 |----------|----------------|---------------|
 | Scheduler interno | default (nessun profilo) | Il processo resta attivo, esegue il job ogni `scheduler.gpdSenderJob.fixedDelayString` ms ed espone API REST e actuator |
-| Esecuzione singola | `--spring.profiles.active=cron` | Esegue il job una volta e termina: la pianificazione è affidata a un cron esterno. L'exit code è `0` anche se il job fallisce o è già in esecuzione su un altro nodo, `1` solo se non si riesce a superare un'esecuzione bloccata: l'esito va letto nei log |
+| Esecuzione singola | `--spring.profiles.active=cron` | Esegue il job una volta e termina: la pianificazione è affidata a un cron esterno. L'exit code è `0` se il job termina con stato `COMPLETED` o se non parte perché è già in esecuzione (su un altro nodo o sullo stesso), `1` se il job termina con un altro stato (per esempio `FAILED`), se non si riesce ad avviarlo o se non si riesce a superare un'esecuzione bloccata |
 
 ```bash
 java -Dloader.path=./jdbc-drivers \
@@ -242,7 +242,7 @@ Il war non è pubblicato nelle release né nell'immagine Docker: si produce con 
 
 ## Esecuzione con Docker
 
-L'immagine è pubblicata su Docker Hub come [linkitaly/govpay-aca-batch](https://hub.docker.com/r/linkitaly/govpay-aca-batch) (release) e `linkitaly/govpay-aca-batch-dev` (sviluppo, a ogni push su `main`). I driver JDBC si montano in `/opt/jdbc-drivers`.
+L'immagine è pubblicata su Docker Hub come [linkitaly/govpay-aca-batch](https://hub.docker.com/r/linkitaly/govpay-aca-batch) (release) e `linkitaly/govpay-aca-batch-dev` (sviluppo, a ogni push su `main` e sui rami di linea). I driver JDBC si montano in `/opt/jdbc-drivers`.
 
 La modalità dipende da `GOVPAY_ACA_BATCH_USA_CRON`, come negli altri batch GovPay: **non impostata, il container resta attivo con lo scheduler interno** e risponde sulla porta `10001`; con `true` esegue il job una volta e termina (profilo `cron`, senza server HTTP), adatto a un cron esterno o a un CronJob Kubernetes.
 
@@ -420,7 +420,7 @@ curl http://localhost:10001/api/batch/status
 
 ## Elaborazione
 
-Il job ha un solo step chunk-oriented (`spedizionePendenzaStep`):
+Il job ha un solo step chunk-oriented (`spedizionePendenzeStep`):
 
 - **Reader**: legge da `v_versamenti_gpd` le pendenze in stato `NON_ESEGUITO` o `ANNULLATO` con `data_ultima_modifica_aca` negli ultimi `numeroGiorni` giorni e successiva a `data_ultima_comunicazione_aca` (o mai comunicate).
 - **Processor** (`SendPendenzaToGpdProcessor`), eseguito in modo asincrono:
