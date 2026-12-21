@@ -4,12 +4,14 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.apache.commons.lang3.StringUtils;
@@ -21,6 +23,7 @@ import it.govpay.gpd.entity.PosizioneDebitoriaGpdEntity;
 import it.govpay.gpd.entity.SingoloVersamentoGpdEntity;
 import it.govpay.gpd.entity.VersamentoGpdEntity;
 import it.govpay.pendenze.identificativo.IdentificatorePosizioneDebitoria;
+import it.govpay.pendenze.scadenza.Scadenze;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -154,23 +157,21 @@ public class Utils {
 	}
 
 	/**
-	 * Due date di una rata (modello v3): {@code versamenti.data_scadenza}, altrimenti
-	 * {@code opzioni_pagamento.data_scadenza}, altrimenti il sentinella 31/12/2999 —
-	 * stesso fallback a 3 livelli di {@link #calcolaDueDate(VersamentoGpdEntity, boolean)}
-	 * con un livello aggiuntivo (la scadenza dell'opzione), inesistente a grana di
-	 * pendenza legacy.
+	 * Due date di una rata (modello v3): la scadenza effettiva, cioe' la prima tra
+	 * {@code versamenti.data_scadenza} e {@code opzioni_pagamento.data_scadenza}
+	 * (confronto sui giorni), portata a fine giornata; senza nessuna delle due il
+	 * sentinella 31/12/2999.
 	 */
 	public static LocalDateTime calcolaDueDateRata(PendenzaGpdEntity rata, OpzionePagamentoGpdEntity opzione) {
-		LocalDateTime toReturn;
-		if (rata.getDataScadenza() != null) {
-			toReturn = rata.getDataScadenza();
-		} else if (opzione.getDataScadenza() != null) {
-			toReturn = opzione.getDataScadenza();
-		} else {
-			return LocalDateTime.parse("2999-12-31T23:59:59.999"); //31.12.2999
-		}
-		// toReturn non e' null: fineGiornata invece di estendiDueDate, che accetta anche null
-		return fineGiornata(toReturn);
+		return scadenzaEffettiva(rata.getDataScadenza(), opzione.getDataScadenza())
+				.map(giorno -> fineGiornata(giorno.atStartOfDay()))
+				.orElseGet(() -> LocalDateTime.parse("2999-12-31T23:59:59.999")); //31.12.2999
+	}
+
+	private static Optional<LocalDate> scadenzaEffettiva(LocalDateTime scadenzaRata, LocalDateTime scadenzaOpzione) {
+		return Scadenze.risolviDataScadenzaEffettiva(
+				scadenzaRata != null ? scadenzaRata.toLocalDate() : null,
+				scadenzaOpzione != null ? scadenzaOpzione.toLocalDate() : null);
 	}
 
 	/** Tronca il testo a {@code max} caratteri; {@code null} diventa stringa vuota. */
@@ -187,14 +188,18 @@ public class Utils {
 	}
 
 	/**
-	 * {@code retentionDate} di un'opzione (modello v3): la piu' tarda tra le due date
-	 * esplicite delle sue rate, {@code null} se nessuna rata ha una scadenza esplicita.
+	 * {@code retentionDate} di un'opzione (modello v3): la scadenza propria dell'opzione se
+	 * presente (anche senza rate), altrimenti la piu' tarda scadenza effettiva delle sue rate;
+	 * {@code null} se, senza scadenza propria, l'opzione non ha rate o una rata non ha scadenza.
 	 */
 	public static LocalDateTime calcolaRetentionDateOpzione(List<PendenzaGpdEntity> rate, OpzionePagamentoGpdEntity opzione) {
+		if (opzione.getDataScadenza() != null) {
+			return fineGiornata(opzione.getDataScadenza());
+		}
 		LocalDateTime retention = null;
 		for (PendenzaGpdEntity rata : rate) {
-			if (rata.getDataScadenza() == null && opzione.getDataScadenza() == null) {
-				continue;
+			if (rata.getDataScadenza() == null) {
+				return null;
 			}
 			LocalDateTime dueDate = calcolaDueDateRata(rata, opzione);
 			if (retention == null || dueDate.isAfter(retention)) {
