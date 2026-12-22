@@ -823,6 +823,89 @@ class UC_6_PosizioneDebitoriaTest extends UC_00_BaseTest {
 	}
 
 	@Test
+	@DisplayName("Aggiornamento con tutte le opzioni disponibili scadute: nessun PUT senza opzioni, la posizione viene eliminata e la marcatura avanza")
+	void UC_6_26_AggiornamentoOpzioniScadute_Delete() throws Exception {
+		OffsetDateTime comunicataIeri = OffsetDateTime.now().minusDays(1).truncatedTo(ChronoUnit.MILLIS);
+		DocumentoFullEntity documento = PosizioneDebitoriaUtils.creaDocumento(documentoFullRepository, applicazioneRepository, dominioRepository, "DOC-026", comunicataIeri);
+		PdDebitoreFullEntity debitore = PosizioneDebitoriaUtils.creaDebitore(debitoreFullRepository, pdDebitoreFullRepository, documento.getId());
+		OpzionePagamentoFullEntity opzione = PosizioneDebitoriaUtils.creaOpzione(opzionePagamentoFullRepository, debitore.getId(),
+				TipologiaOpzionePagamento.SOLUZIONE_UNICA, StatoOpzionePagamento.DISPONIBILE);
+		creaRataScaduta(opzione.getId(), "DOC-026", StatoVersamento.NON_ESEGUITO);
+
+		Mockito.lenient().when(gpdApiV3.deletePositionWithHttpInfo(any(), any(), any())).thenReturn(ResponseEntity.ok("deleted"));
+
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
+		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
+
+		verify(gpdApiV3, times(1)).deletePositionWithHttpInfo(any(), any(), any());
+		verify(gpdApiV3, never()).updatePositionWithHttpInfo(any(), any(), any(), any(), any());
+		DocumentoFullEntity documentoAggiornato = documentoFullRepository.findById(documento.getId()).orElseThrow();
+		assertTrue(documentoAggiornato.getDataUltimaComunicazioneAca().isAfter(comunicataIeri));
+	}
+
+	@Test
+	@DisplayName("Opzioni disponibili una scaduta e una incongruente: nessuna DELETE, scarto definitivo")
+	void UC_6_27_AggiornamentoScadutaEIncongruente_NessunaDelete() throws Exception {
+		OffsetDateTime comunicataIeri = OffsetDateTime.now().minusDays(1).truncatedTo(ChronoUnit.MILLIS);
+		DocumentoFullEntity documento = PosizioneDebitoriaUtils.creaDocumento(documentoFullRepository, applicazioneRepository, dominioRepository, "DOC-027", comunicataIeri);
+		PdDebitoreFullEntity debitore = PosizioneDebitoriaUtils.creaDebitore(debitoreFullRepository, pdDebitoreFullRepository, documento.getId());
+		OpzionePagamentoFullEntity scaduta = PosizioneDebitoriaUtils.creaOpzione(opzionePagamentoFullRepository, debitore.getId(),
+				TipologiaOpzionePagamento.SOLUZIONE_UNICA_ENTRO, StatoOpzionePagamento.DISPONIBILE);
+		OpzionePagamentoFullEntity incongruente = PosizioneDebitoriaUtils.creaOpzione(opzionePagamentoFullRepository, debitore.getId(),
+				TipologiaOpzionePagamento.SOLUZIONE_UNICA_OLTRE, StatoOpzionePagamento.DISPONIBILE);
+		incongruente.setDataInizioValidita(LocalDateTime.now().plusDays(5));
+		opzionePagamentoFullRepository.save(incongruente);
+		creaRataScaduta(scaduta.getId(), "DOC-027-S", StatoVersamento.NON_ESEGUITO);
+		VersamentoFullEntity rataIncongruente = PosizioneDebitoriaUtils.creaRata(versamentoFullRepository, applicazioneRepository, dominioRepository,
+				incongruente.getId(), "DOC-027-I", 1, 10.00, StatoVersamento.NON_ESEGUITO);
+		rataIncongruente.setDataScadenza(OffsetDateTime.now().plusDays(2));
+		versamentoFullRepository.save(rataIncongruente);
+
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
+		assertEquals("COMPLETED", jobExecution.getExitStatus().getExitCode());
+
+		verify(gpdApiV3, never()).deletePositionWithHttpInfo(any(), any(), any());
+		verify(gpdApiV3, never()).updatePositionWithHttpInfo(any(), any(), any(), any(), any());
+		DocumentoFullEntity documentoAggiornato = documentoFullRepository.findById(documento.getId()).orElseThrow();
+		assertTrue(documentoAggiornato.getDataUltimaComunicazioneAca().isAfter(comunicataIeri));
+	}
+
+	@Test
+	@DisplayName("Proroga della scadenza dopo la DELETE: l'aggiornamento riceve 404 e la posizione viene ricreata")
+	void UC_6_28_ProrogaDopoDelete_RicreataConCreazione() throws Exception {
+		OffsetDateTime comunicataIeri = OffsetDateTime.now().minusDays(1).truncatedTo(ChronoUnit.MILLIS);
+		DocumentoFullEntity documento = PosizioneDebitoriaUtils.creaDocumento(documentoFullRepository, applicazioneRepository, dominioRepository, "DOC-028", comunicataIeri);
+		PdDebitoreFullEntity debitore = PosizioneDebitoriaUtils.creaDebitore(debitoreFullRepository, pdDebitoreFullRepository, documento.getId());
+		OpzionePagamentoFullEntity opzione = PosizioneDebitoriaUtils.creaOpzione(opzionePagamentoFullRepository, debitore.getId(),
+				TipologiaOpzionePagamento.SOLUZIONE_UNICA, StatoOpzionePagamento.DISPONIBILE);
+		VersamentoFullEntity rata = creaRataScaduta(opzione.getId(), "DOC-028", StatoVersamento.NON_ESEGUITO);
+
+		Mockito.lenient().when(gpdApiV3.deletePositionWithHttpInfo(any(), any(), any())).thenReturn(ResponseEntity.ok("deleted"));
+		assertEquals("COMPLETED", jobOperatorTestUtils.startJob().getExitStatus().getExitCode());
+		verify(gpdApiV3, times(1)).deletePositionWithHttpInfo(any(), any(), any());
+		verify(gpdApiV3, never()).updatePositionWithHttpInfo(any(), any(), any(), any(), any());
+
+		DocumentoFullEntity dopoDelete = documentoFullRepository.findById(documento.getId()).orElseThrow();
+		rata.setDataScadenza(OffsetDateTime.now().plusDays(30));
+		versamentoFullRepository.save(rata);
+		dopoDelete.setDataUltimaModificaAca(OffsetDateTime.now());
+		documentoFullRepository.save(dopoDelete);
+
+		Mockito.lenient().when(gpdApiV3.updatePositionWithHttpInfo(any(), any(), any(), any(), any()))
+				.thenThrow(new HttpClientErrorException(HttpStatus.NOT_FOUND, "Not Found"));
+		Mockito.lenient().when(gpdApiV3.createPositionWithHttpInfo(any(), any(), any(), any()))
+				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelV3>>) PaymentPositionModelV3Utils::creaResponseCreateOk);
+		Mockito.lenient().when(gpdApiV3.getOrganizationDebtPositionByIUPDWithHttpInfo(any(), any(), any()))
+				.thenAnswer((Answer<ResponseEntity<PaymentPositionModelResponseV3>>) invocation -> PaymentPositionModelV3Utils.creaResponseGetPositionOk(invocation, StatusEnum.VALID));
+
+		assertEquals("COMPLETED", jobOperatorTestUtils.startJob().getExitStatus().getExitCode());
+
+		verify(gpdApiV3, times(1)).updatePositionWithHttpInfo(any(), any(), any(), any(), any());
+		verify(gpdApiV3, times(1)).createPositionWithHttpInfo(any(), any(), any(), any());
+		verify(gpdApiV3, times(1)).deletePositionWithHttpInfo(any(), any(), any());
+	}
+
+	@Test
 	@DisplayName("Coesistenza: una pendenza legacy e una posizione v3 nello stesso giro, ciascuna spedita una sola volta dal proprio step")
 	void UC_6_21_PendenzaLegacyEPosizioneV3_Disgiunte() throws Exception {
 		it.govpay.gpd.client.api.DebtPositionsApiApi gpdApiLegacy = mock(it.govpay.gpd.client.api.DebtPositionsApiApi.class);

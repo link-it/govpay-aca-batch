@@ -326,7 +326,10 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		}
 
 		if (paymentPositionModel.getPaymentOption().isEmpty()) {
-			logger.info("Nessuna opzione valida da spedire per l'aggiornamento della Posizione debitoria [IdA2A:{}, CodDocumento:{}] (rate tutte scadute o date incongruenti): nessun invio.",
+			if (this.posizioneDebitoriaGpdMapper.tutteLeOpzioniDisponibiliScadute(item)) {
+				return esito(this.eliminaPosizione(item), item);
+			}
+			logger.info("Nessuna opzione valida da spedire per l'aggiornamento della Posizione debitoria [IdA2A:{}, CodDocumento:{}] (date incongruenti o opzioni senza rate): nessun invio.",
 					item.getCodApplicazione(), item.getCodDocumento());
 			HttpClientErrorException e = new HttpClientErrorException(HttpStatusCode.valueOf(400), "Nessuna opzione valida da spedire", new byte[0], Charset.defaultCharset());
 			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e, true);
@@ -353,10 +356,21 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 		logger.info("Posizione debitoria [IdA2A:{}, CodDocumento:{}] con debitori rimossi: ritiro dal GPD (DRAFT) e ripubblicazione con le sole opzioni disponibili.",
 				item.getCodApplicazione(), item.getCodDocumento());
 
-		if (this.ritiraPosizione(item) == Esito.RINVIATA) {
+		EsitoRitiro ritiro = this.ritiraPosizione(item);
+		if (ritiro.esito() == Esito.RINVIATA) {
 			return esito(Esito.RINVIATA, item);
 		}
+		if (ritiro.eliminazioneRichiesta()) {
+			return esito(ritiro.esito(), item);
+		}
 		return this.updatePosition(item);
+	}
+
+	/**
+	 * Esito del ritiro di una posizione. {@code eliminazioneRichiesta} e' {@code true} se il
+	 * ritiro e' stato una DELETE andata a buon fine o con risposta 404.
+	 */
+	private record EsitoRitiro(Esito esito, boolean eliminazioneRichiesta) {
 	}
 
 	/**
@@ -367,7 +381,7 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 	 * rate sono scadute il payload non ha opzioni e il ritiro e' una eliminazione, vedi
 	 * {@link #eliminaPosizione}.
 	 */
-	private Esito ritiraPosizione(PosizioneDebitoriaGpdEntity item) {
+	private EsitoRitiro ritiraPosizione(PosizioneDebitoriaGpdEntity item) {
 		OffsetDateTime dataStart = OffsetDateTime.now(Costanti.FUSO_ORARIO);
 		String xRequestId = Utils.creaXRequestId();
 
@@ -379,11 +393,12 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 					item.getCodApplicazione(), item.getCodDocumento());
 			HttpServerErrorException e1 = new HttpServerErrorException(HttpStatusCode.valueOf(502), ERRORE_DESERIALIZZAZIONE_METADATA, new byte[0], Charset.defaultCharset());
 			this.gdeService.salvaUpdatePositionKo(null, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, null, e1, false);
-			return Esito.RINVIATA;
+			return new EsitoRitiro(Esito.RINVIATA, false);
 		}
 
 		if (paymentPositionModel.getPaymentOption().isEmpty()) {
-			return this.eliminaPosizione(item);
+			Esito esitoEliminazione = this.eliminaPosizione(item);
+			return new EsitoRitiro(esitoEliminazione, esitoEliminazione != Esito.RINVIATA);
 		}
 
 		ResponseEntity<PaymentPositionModelV3> responseEntity = null;
@@ -396,23 +411,23 @@ public class SendPosizioneDebitoriaToGpdProcessor implements ItemProcessor<Posiz
 
 			if (responseEntity.getStatusCode().value() == 200) {
 				this.gdeService.salvaUpdatePositionOk(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, false);
-				return Esito.INVIATA;
+				return new EsitoRitiro(Esito.INVIATA, false);
 			}
 
 			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, null, false);
-			return Esito.RINVIATA;
+			return new EsitoRitiro(Esito.RINVIATA, false);
 		} catch (HttpClientErrorException e) {
 			this.logErrorResponse(e);
 			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e, false);
-			return e.getStatusCode().value() == 404 ? Esito.NESSUN_INVIO_NECESSARIO : Esito.RINVIATA;
+			return new EsitoRitiro(e.getStatusCode().value() == 404 ? Esito.NESSUN_INVIO_NECESSARIO : Esito.RINVIATA, false);
 		} catch (HttpServerErrorException e) {
 			this.logErrorResponse(e);
 			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e, false);
-			return Esito.RINVIATA;
+			return new EsitoRitiro(Esito.RINVIATA, false);
 		} catch (ResourceAccessException e) {
 			logger.error(ERROR_MSG_GPD_NON_RAGGIUNGIBILE, e.getMessage(), e);
 			this.gdeService.salvaUpdatePositionKo(paymentPositionModel, xRequestId, dataStart, OffsetDateTime.now(Costanti.FUSO_ORARIO), item, responseEntity, e, false);
-			return Esito.RINVIATA;
+			return new EsitoRitiro(Esito.RINVIATA, false);
 		}
 	}
 

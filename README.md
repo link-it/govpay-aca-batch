@@ -475,9 +475,15 @@ porta il proprio debitore (`v_opzioni_pagamento_gpd`). L'identificativo della po
   (`POST`, prima comunicazione) o aggiorna (`PUT ?toPublish=true`, con le sole opzioni
   `DISPONIBILE`) la posizione; se sono tutte `ANNULLATA`, la annulla con
   `PUT ?toPublish=false` (se già comunicata) o marca comunicata senza inviare (se non lo
-  era mai stata). Una rata senza IUV blocca l'intera posizione; un'opzione con tutte le rate
-  scadute, o con una data di scadenza anteriore alla propria validity date, viene esclusa
-  dal payload.
+  era mai stata). Una rata senza IUV blocca l'intera posizione. Un'opzione `DISPONIBILE` è
+  esclusa dal payload se non ha rate, se ha tutte le rate scadute o se una rata ha la
+  scadenza anteriore alla propria validity date; la verifica avviene in questo ordine, quindi
+  un'opzione con tutte le rate scadute è sempre «scaduta», anche quando la validity date è
+  successiva alle scadenze. Se, in aggiornamento, il payload resta senza opzioni perché
+  **tutte** le opzioni disponibili sono scadute, la posizione viene eliminata dal GPD con
+  `DELETE` (200 → comunicata, 404 → comunicata senza invio, altro → la marcatura non avanza e
+  si ripete al run successivo); con almeno un'opzione senza rate o con date incongruenti non
+  si chiama il GPD e la posizione viene scartata.
   - **Debitore rimosso**: se dopo l'ultima comunicazione è stato rimosso un debitore
     (`pd_debitori.data_rimozione`) e restano opzioni `DISPONIBILE` per gli altri, la
     posizione viene prima riportata in `DRAFT` con il payload completo (opzioni del
@@ -487,7 +493,9 @@ porta il proprio debitore (`v_opzioni_pagamento_gpd`). L'identificativo della po
     pagoPA, non dichiarato dal contratto); il passaggio in `DRAFT` copre anche la cache di
     pagoPA, su cui l'effetto della sola omissione non è verificabile. Se la ripubblicazione
     fallisce, la posizione non viene marcata come comunicata e il ciclo si ripete
-    all'esecuzione successiva; nel frattempo la posizione non è pagabile.
+    all'esecuzione successiva; nel frattempo la posizione non è pagabile. Se tutte le rate
+    di tutte le opzioni sono scadute il ritiro è già una `DELETE` e la ripubblicazione non
+    viene tentata.
 - **Writer** (`PosizioneDebitoriaGpdWriter`): imposta `data_ultima_comunicazione_aca` su
   `documenti` e su **tutte** le `versamenti` (rate) della posizione con il valore di
   `data_ultima_modifica_aca` letto dal reader (non l'istante di scrittura): una modifica
