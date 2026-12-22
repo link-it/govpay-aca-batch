@@ -100,6 +100,83 @@ class PosizioneDebitoriaGpdMapperDateTest {
 		assertNull(opzione.getRetentionDate());
 	}
 
+	private static LocalDateTime giorno(int giorniDaOggi) {
+		return LocalDateTime.now().plusDays(giorniDaOggi).withHour(10).withMinute(30).withNano(0);
+	}
+
+	private static LocalDateTime fine(int giorniDaOggi) {
+		return LocalDateTime.now().plusDays(giorniDaOggi).withHour(23).withMinute(59).withSecond(59).withNano(999999999);
+	}
+
+	@Test
+	@DisplayName("dueDate della rata: prima tra scadenza della rata e dell'opzione, a fine giornata")
+	void dueDateScadenzaEffettiva() throws Exception {
+		assertEquals(fine(20), mappa(posizione(null), opzione(null, null), rata(giorno(20))).getInstallments().get(0).getDueDate().toLocalDateTime());
+		assertEquals(fine(15), mappa(posizione(null), opzione(null, giorno(15)), rata(null)).getInstallments().get(0).getDueDate().toLocalDateTime());
+		assertEquals(fine(15), mappa(posizione(null), opzione(null, giorno(15)), rata(giorno(20))).getInstallments().get(0).getDueDate().toLocalDateTime());
+		assertEquals(fine(15), mappa(posizione(null), opzione(null, giorno(20)), rata(giorno(15))).getInstallments().get(0).getDueDate().toLocalDateTime());
+		assertEquals(LocalDateTime.parse("2999-12-31T23:59:59.999"),
+				mappa(posizione(null), opzione(null, null), rata(null)).getInstallments().get(0).getDueDate().toLocalDateTime());
+	}
+
+	@Test
+	@DisplayName("dueDate della rata: stesso giorno su rata e opzione, orario ignorato")
+	void dueDateStessoGiorno() throws Exception {
+		LocalDateTime mattina = LocalDateTime.now().plusDays(5).withHour(1).withMinute(0).withNano(0);
+		LocalDateTime sera = LocalDateTime.now().plusDays(5).withHour(22).withMinute(0).withNano(0);
+		assertEquals(fine(5), mappa(posizione(null), opzione(null, sera), rata(mattina)).getInstallments().get(0).getDueDate().toLocalDateTime());
+	}
+
+	@Test
+	@DisplayName("retentionDate: con scadenza propria dell'opzione e' quella dell'opzione")
+	void retentionDateScadenzaOpzione() throws Exception {
+		PaymentOptionModelV3 modello = mappa(posizione(null), opzione(null, giorno(20)), rata(giorno(10)), rata(giorno(15)));
+		assertEquals(fine(20), modello.getRetentionDate().toLocalDateTime());
+	}
+
+	@Test
+	@DisplayName("retentionDate: scadenza dell'opzione anteriore a quella delle rate")
+	void retentionDateOpzionePrimaDelleRate() throws Exception {
+		PaymentOptionModelV3 modello = mappa(posizione(null), opzione(null, giorno(15)), rata(giorno(20)), rata(giorno(25)));
+		assertEquals(fine(15), modello.getRetentionDate().toLocalDateTime());
+		modello.getInstallments().forEach(i -> assertEquals(fine(15), i.getDueDate().toLocalDateTime()));
+	}
+
+	@Test
+	@DisplayName("retentionDate: senza scadenza dell'opzione e' la piu' tarda scadenza delle rate")
+	void retentionDateRatePiuTarda() throws Exception {
+		PaymentOptionModelV3 modello = mappa(posizione(null), opzione(null, null), rata(giorno(10)), rata(giorno(15)));
+		assertEquals(fine(15), modello.getRetentionDate().toLocalDateTime());
+	}
+
+	@Test
+	@DisplayName("retentionDate: non inviata se una rata non ha scadenza")
+	void retentionDateOmessaConRataSenzaScadenza() throws Exception {
+		PaymentOptionModelV3 modello = mappa(posizione(null), opzione(null, null), rata(giorno(10)), rata(null));
+		assertNull(modello.getRetentionDate());
+	}
+
+	@Test
+	@DisplayName("retentionDate: non inviata se l'opzione non ha rate")
+	void retentionDateOmessaSenzaRate() throws Exception {
+		assertNull(mappa(posizione(null), opzione(null, null)).getRetentionDate());
+	}
+
+	@Test
+	@DisplayName("retentionDate: scadenza propria dell'opzione anche senza rate")
+	void retentionDateScadenzaOpzioneSenzaRate() throws Exception {
+		assertEquals(fine(20), mappa(posizione(null), opzione(null, giorno(20))).getRetentionDate().toLocalDateTime());
+	}
+
+	@Test
+	@DisplayName("retentionDate: mai oltre la scadenza dell'opzione")
+	void retentionDateNonOltreScadenzaOpzione() throws Exception {
+		for (int scadenzaOpzione : new int[] { 5, 15, 40 }) {
+			PaymentOptionModelV3 modello = mappa(posizione(null), opzione(null, giorno(scadenzaOpzione)), rata(giorno(10)), rata(giorno(30)));
+			assertFalse(modello.getRetentionDate().toLocalDateTime().isAfter(fine(scadenzaOpzione)));
+		}
+	}
+
 	@Test
 	@DisplayName("le date escono senza offset nel JSON inviato")
 	void dateSenzaOffset() throws Exception {
@@ -109,6 +186,27 @@ class PosizioneDebitoriaGpdMapperDateTest {
 		String json = jsonMapper.writeValueAsString(opzione);
 		assertFalse(json.matches("(?s).*\\d{2}:\\d{2}:\\d{2}\\.\\d{3}(\\+|-|Z).*"), json);
 		assertTrue(json.matches("(?s).*\"validityDate\":\"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}\".*"), json);
+	}
+
+	@Test
+	@DisplayName("JSON inviato: validityDate e retentionDate assenti sono omessi, switchToExpired false resta")
+	void dateAssentiOmesseDalJson() throws Exception {
+		PaymentOptionModelV3 modello = mappa(posizione(LocalDateTime.now().minusDays(1)), opzione(null, null), rata(null));
+		var json = RestTemplateConfig.createObjectMapper().readTree(RestTemplateConfig.createObjectMapper().writeValueAsString(modello));
+		assertFalse(json.has("validityDate"), json.toString());
+		assertFalse(json.has("retentionDate"), json.toString());
+		assertTrue(json.has("switchToExpired"), json.toString());
+		assertFalse(json.get("switchToExpired").asBoolean());
+	}
+
+	@Test
+	@DisplayName("JSON inviato: validityDate e retentionDate valorizzate sono presenti")
+	void dateValorizzatePresentiNelJson() throws Exception {
+		PaymentOptionModelV3 modello = mappa(posizione(null), opzione(giorno(10), giorno(20)), rata(giorno(15)));
+		var json = RestTemplateConfig.createObjectMapper().readTree(RestTemplateConfig.createObjectMapper().writeValueAsString(modello));
+		assertTrue(json.hasNonNull("validityDate"), json.toString());
+		assertTrue(json.hasNonNull("retentionDate"), json.toString());
+		assertTrue(json.get("switchToExpired").asBoolean());
 	}
 
 	@Test

@@ -379,6 +379,10 @@
 								<useSpringBoot4>true</useSpringBoot4>
 								<useJackson3>true</useJackson3>
 								<openApiNullable>false</openApiNullable>
+								<!-- Lo schema GPD v3 dichiara opzionali (non nullable) validityDate e retentionDate:
+								     un campo assente va omesso dal JSON, non scritto come null. Solo per i modelli v3,
+								     la configurazione Jackson dell'applicazione e il client v1 restano invariati. -->
+								<additionalModelTypeAnnotations>@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)</additionalModelTypeAnnotations>
 							</configOptions>
 							<output>${project.basedir}/target</output>
 							<generateApiTests>false</generateApiTests>
