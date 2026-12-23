@@ -134,8 +134,7 @@ public abstract class PosizioneDebitoriaGpdMapper {
 	/**
 	 * Una {@code PaymentOptionModelV3} per ogni opzione {@link StatoOpzionePagamento#DISPONIBILE}
 	 * della posizione — le altre (ATTIVATA/ANNULLATA) non vengono mai spedite nel payload.
-	 * Esclude le opzioni con tutte le rate scadute, o con una rata la cui due date precede
-	 * la validity date dell'opzione (controlli pre-invio); le rate scadute non vengono
+	 * Esclude le opzioni non {@link ValutazioneOpzione#INVIABILE}; le rate scadute non vengono
 	 * inviate. Un'eventuale mancanza di IUV,
 	 * che invece blocca l'INTERA posizione, e'
 	 * gia' stata verificata dal chiamante prima di arrivare qui (vedi
@@ -154,7 +153,7 @@ public abstract class PosizioneDebitoriaGpdMapper {
 		List<PaymentOptionModelV3> list = new ArrayList<>();
 		for (OpzionePagamentoGpdEntity opzione : opzioni) {
 			List<PendenzaGpdEntity> rate = this.pendenzaGpdRepository.findByIdOpzionePagamentoOrderByNumeroRataAsc(opzione.getId());
-			if (soloDisponibiliEValide && opzioneEsclusaPerScadenza(rate, opzione, posizioneDebitoriaGpdEntity)) {
+			if (soloDisponibiliEValide && valutaOpzione(rate, opzione, posizioneDebitoriaGpdEntity) != ValutazioneOpzione.INVIABILE) {
 				continue;
 			}
 			List<PendenzaGpdEntity> rateValide = rate.stream().filter(rata -> Utils.isValidDueDate(rata, opzione)).toList();
@@ -165,24 +164,47 @@ public abstract class PosizioneDebitoriaGpdMapper {
 		return list;
 	}
 
+	/** Esito della valutazione di un'opzione prima dell'invio. */
+	public enum ValutazioneOpzione {
+		INVIABILE,
+		SCADUTA,
+		INCONGRUENTE
+	}
+
 	/**
-	 * @return {@code true} se l'opzione va esclusa dal payload: tutte le sue rate sono
-	 *         scadute, oppure almeno una ha una due date antecedente alla validity date
-	 *         dell'opzione (incongruenza di dati).
+	 * Valutazione di un'opzione, nell'ordine:
+	 * <ol>
+	 * <li>nessuna rata: {@link ValutazioneOpzione#INCONGRUENTE};</li>
+	 * <li>tutte le rate scadute: {@link ValutazioneOpzione#SCADUTA};</li>
+	 * <li>almeno una due date antecedente alla validity date dell'opzione, anche su una rata
+	 * scaduta: {@link ValutazioneOpzione#INCONGRUENTE};</li>
+	 * <li>altrimenti {@link ValutazioneOpzione#INVIABILE}.</li>
+	 * </ol>
 	 */
-	private boolean opzioneEsclusaPerScadenza(List<PendenzaGpdEntity> rate, OpzionePagamentoGpdEntity opzione, PosizioneDebitoriaGpdEntity posizione) {
-		LocalDateTime validityDate = Utils.calcolaValidityDatePosizione(posizione, opzione);
-		boolean almenoUnaValida = false;
-		for (PendenzaGpdEntity rata : rate) {
-			LocalDateTime dueDate = Utils.calcolaDueDateRata(rata, opzione);
-			if (validityDate != null && dueDate.isBefore(validityDate)) {
-				return true;
-			}
-			if (Utils.isValidDueDate(rata, opzione)) {
-				almenoUnaValida = true;
-			}
+	private ValutazioneOpzione valutaOpzione(List<PendenzaGpdEntity> rate, OpzionePagamentoGpdEntity opzione, PosizioneDebitoriaGpdEntity posizione) {
+		if (rate.isEmpty()) {
+			return ValutazioneOpzione.INCONGRUENTE;
 		}
-		return !almenoUnaValida;
+		if (rate.stream().noneMatch(rata -> Utils.isValidDueDate(rata, opzione))) {
+			return ValutazioneOpzione.SCADUTA;
+		}
+		LocalDateTime validityDate = Utils.calcolaValidityDatePosizione(posizione, opzione);
+		if (validityDate != null && rate.stream().anyMatch(rata -> Utils.calcolaDueDateRata(rata, opzione).isBefore(validityDate))) {
+			return ValutazioneOpzione.INCONGRUENTE;
+		}
+		return ValutazioneOpzione.INVIABILE;
+	}
+
+	/**
+	 * @return {@code true} se la posizione ha almeno un'opzione {@link StatoOpzionePagamento#DISPONIBILE}
+	 *         e tutte le sue opzioni disponibili sono {@link ValutazioneOpzione#SCADUTA}.
+	 */
+	public boolean tutteLeOpzioniDisponibiliScadute(PosizioneDebitoriaGpdEntity posizioneDebitoriaGpdEntity) {
+		List<OpzionePagamentoGpdEntity> opzioni = this.opzionePagamentoGpdRepository.findByIdDocumentoAndStato(
+				posizioneDebitoriaGpdEntity.getId(), StatoOpzionePagamento.DISPONIBILE);
+		return !opzioni.isEmpty() && opzioni.stream().allMatch(opzione -> valutaOpzione(
+				this.pendenzaGpdRepository.findByIdOpzionePagamentoOrderByNumeroRataAsc(opzione.getId()),
+				opzione, posizioneDebitoriaGpdEntity) == ValutazioneOpzione.SCADUTA);
 	}
 
 	public PaymentOptionModelV3 opzionePagamentoGpdToPaymentOptionModelV3(OpzionePagamentoGpdEntity opzione, PosizioneDebitoriaGpdEntity posizione, List<PendenzaGpdEntity> rate) throws IOException {
